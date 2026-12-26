@@ -1,16 +1,45 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import type { PublicBootstrapPayload } from './types';
 import { apiRequest } from './lib/api';
 import { useOnlineStatus } from './hooks/usePWAInstall';
 import { SchoolNavbar, type AppView } from './components/SchoolNavbar';
 import { LandingPage } from './components/LandingPage';
-import { SpmbPage } from './components/SpmbPage';
-import { FinancePublicPage } from './components/FinancePublicPage';
-import { ParentPortalPage } from './components/ParentPortalPage';
-import { ComplaintsPage } from './components/ComplaintsPage';
-import { AdminAuthGate, type AuthUserSession } from './components/admin/AdminAuthGate';
-import { AdminDashboard } from './components/admin/AdminDashboard';
+import type { AuthUserSession } from './components/admin/AdminAuthGate';
+
+const SpmbPage = lazy(() =>
+  import('./components/SpmbPage').then((m) => ({ default: m.SpmbPage }))
+);
+const FinancePublicPage = lazy(() =>
+  import('./components/FinancePublicPage').then((m) => ({ default: m.FinancePublicPage }))
+);
+const ParentPortalPage = lazy(() =>
+  import('./components/ParentPortalPage').then((m) => ({ default: m.ParentPortalPage }))
+);
+const ComplaintsPage = lazy(() =>
+  import('./components/ComplaintsPage').then((m) => ({ default: m.ComplaintsPage }))
+);
+const AdminAuthGate = lazy(() =>
+  import('./components/admin/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate }))
+);
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+
+function RouteLoadingFallback({ label = 'Memuat halaman...' }: { label?: string }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex-1 min-h-[50vh] flex items-center justify-center bg-slate-50 px-6 py-12"
+    >
+      <div className="text-center space-y-2.5">
+        <div className="w-7 h-7 rounded-full border-2 border-slate-200 border-t-bantan animate-spin mx-auto" />
+        <p className="font-heading font-semibold text-ocean text-xs sm:text-sm">{label}</p>
+      </div>
+    </div>
+  );
+}
 
 function pathToView(pathname: string): AppView {
   if (pathname.startsWith('/spmb')) return 'spmb';
@@ -175,12 +204,20 @@ export default function App() {
   if (activeView === 'admin' && adminSession) {
     return (
       <>
-        <AdminDashboard
-          session={adminSession}
-          onLogout={handleAdminLogout}
-          onPublicDataChanged={loadPublicBootstrap}
-          onBackHome={() => handleNavigate('home')}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+              <RouteLoadingFallback label="Memuat Dashboard Admin..." />
+            </div>
+          }
+        >
+          <AdminDashboard
+            session={adminSession}
+            onLogout={handleAdminLogout}
+            onPublicDataChanged={loadPublicBootstrap}
+            onBackHome={() => handleNavigate('home')}
+          />
+        </Suspense>
         {!isOnline && (
           <div
             role="status"
@@ -232,22 +269,36 @@ export default function App() {
           onNotifHandled={handleNotifHandled}
         />
       )}
-      {activeView === 'spmb' && <SpmbPage settings={publicData.settings} />}
-      {activeView === 'keuangan' && (
-        <FinancePublicPage
-          finance={publicData.financePublic}
-          schoolName={publicData.settings.schoolName}
-        />
-      )}
-      {activeView === 'cek-siswa' && <ParentPortalPage settings={publicData.settings} />}
-      {activeView === 'pengaduan' && (
-        <ComplaintsPage settings={publicData.settings} onNavigate={handleNavigate} />
-      )}
-      {activeView === 'admin' && (
-        <AdminAuthGate
-          onAuthenticated={(sess) => setAdminSession(sess)}
-          onBackHome={() => handleNavigate('home')}
-        />
+      {activeView !== 'home' && (
+        <Suspense
+          fallback={
+            <RouteLoadingFallback
+              label={
+                activeView === 'admin'
+                  ? 'Memuat gerbang autentikasi admin...'
+                  : 'Memuat halaman...'
+              }
+            />
+          }
+        >
+          {activeView === 'spmb' && <SpmbPage settings={publicData.settings} />}
+          {activeView === 'keuangan' && (
+            <FinancePublicPage
+              finance={publicData.financePublic}
+              schoolName={publicData.settings.schoolName}
+            />
+          )}
+          {activeView === 'cek-siswa' && <ParentPortalPage settings={publicData.settings} />}
+          {activeView === 'pengaduan' && (
+            <ComplaintsPage settings={publicData.settings} onNavigate={handleNavigate} />
+          )}
+          {activeView === 'admin' && (
+            <AdminAuthGate
+              onAuthenticated={(sess) => setAdminSession(sess)}
+              onBackHome={() => handleNavigate('home')}
+            />
+          )}
+        </Suspense>
       )}
 
       {!isOnline && (
