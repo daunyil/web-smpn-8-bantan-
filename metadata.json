@@ -1,0 +1,6 @@
+{
+  "name": "SMPN 8 Bantan — Portal Resmi & Sistem Informasi Terpadu",
+  "description": "Website resmi, SPMB online, direktori guru, mading OSIS terverifikasi guru, transparansi keuangan, catatan poin pelanggaran, SIAKAD, dan dashboard admin terpadu SMPN 8 Bantan, Kabupaten Bengkalis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

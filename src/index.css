@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ocean: #0B2559;
+  --color-bantan: #165BD8;
+  --color-gold: #EAB308;
+  --color-crimson: #DC2626;
+  --color-leaf: #15803D;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #1E293B;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(6, 20, 56, 0.72) 0%, rgba(6, 20, 56, 0.24) 48%, rgba(6, 20, 56, 0.82) 100%),
+    linear-gradient(90deg, rgba(6, 20, 56, 0.92) 0%, rgba(6, 20, 56, 0.72) 48%, rgba(6, 20, 56, 0.16) 100%);
+}
+
+.hero-text-shadow {
+  text-shadow: 0 4px 24px rgba(6, 20, 56, 0.85);
+}
+
+.pattern-bantan {
+  background-color: #F8FAFC;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30L30 0zm0 8L8 30l22 22 22-22L30 8z' fill='%230B2559' fill-opacity='0.032' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   INSTITUTIONAL MOTION SYSTEM (Compositor-Only: transform, opacity, stroke)
+   ========================================================================== */
+@keyframes heroSettle {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes signatureDraw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-hero-settle {
+  animation: heroSettle 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-pop {
+  animation: cardPopIn 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: modalBackdropIn 180ms ease-out both;
+}
+
+.animate-modal-in {
+  animation: modalPanelIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.signature-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.signature-path-drawn {
+  animation: signatureDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.signature-underline-drawn {
+  animation: signatureDraw 480ms cubic-bezier(0.22, 1, 0.36, 1) 720ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-settle,
+  .animate-fade-up,
+  .animate-card-pop,
+  .animate-backdrop-in,
+  .animate-modal-in,
+  .signature-path-drawn,
+  .signature-underline-drawn {
+    animation: none !important;
+  }
+  .signature-path {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  body.printing-official-letter > :not(.official-letter-backdrop) {
+    display: none !important;
+  }
+  body.printing-official-letter .official-letter-backdrop,
+  body.printing-official-letter .official-letter-dialog,
+  body.printing-official-letter .official-letter-scroll {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-official-letter #official-letter-sheet {
+    width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 12mm 14mm !important;
+  }
+}

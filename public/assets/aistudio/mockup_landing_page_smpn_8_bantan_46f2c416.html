@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMPN 8 Bantan — Portal Resmi Sekolah Negeri Kabupaten Bengkalis</title>
+    <meta name="description" content="Website resmi SMPN 8 Bantan, Desa Muntai, Kecamatan Bantan, Kabupaten Bengkalis, Riau. NPSN 10496657." />
+
+    <!-- Google Fonts: Plus Jakarta Sans, Inter, Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Konfigurasi Tema & Identitas Warna SMPN 8 Bantan -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: '#0B2559',      // Deep Ocean Navy (Identitas Primer Gelap)
+                        bantan: '#165BD8',     // Biru Bantan (Latar Perisai Logo)
+                        gold: '#EAB308',       // Kuning Layar (Perahu & Padi Logo)
+                        crimson: '#DC2626',    // Merah Mercusuar
+                    },
+                    fontFamily: {
+                        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                        editorial: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Animasi halus saat elemen masuk ke viewport */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrim overlay gelap berlapis pada Hero untuk kontras teks putih maksimal */
+        .hero-scrim {
+            background:
+                linear-gradient(180deg, rgba(6, 20, 56, 0.82) 0%, rgba(6, 20, 56, 0.45) 45%, rgba(6, 20, 56, 0.90) 100%),
+                linear-gradient(90deg, rgba(6, 20, 56, 0.95) 0%, rgba(6, 20, 56, 0.84) 52%, rgba(6, 20, 56, 0.45) 100%);
+        }
+
+        .hero-text-shadow {
+            text-shadow: 0 4px 24px rgba(6, 20, 56, 0.9);
+        }
+
+        .hero-subtext-shadow {
+            text-shadow: 0 2px 12px rgba(6, 20, 56, 0.85);
+        }
+
+        /* Micro-pattern halus terinspirasi ombak maritim & tenun Melayu Bantan */
+        .pattern-bantan {
+            background-color: #F8FAFC;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30L30 0zm0 8L8 30l22 22 22-22L30 8z' fill='%230B2559' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 bg-white antialiased selection:bg-bantan selection:text-white overflow-x-hidden">
+
+    <!-- =========================================================
+         1. NAVBAR STICKY (TRANSPARAN DI HERO -> PUTIH SOLID SAAT SCROLL)
+    ========================================================== -->
+    <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-transparent text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-20 flex items-center justify-between gap-4">
+                <!-- Logo Resmi SMPN 8 Bantan (Inline SVG) -->
+                <a href="#beranda" class="flex items-center gap-3 group shrink-0">
+                    <svg viewBox="0 0 120 132" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-11 h-12 drop-shadow-md transition-transform duration-300 group-hover:scale-105">
+                        <!-- Perisai Luar & Dalam -->
+                        <path d="M60 4L114 38L104 126H16L6 38L60 4Z" fill="#FFFFFF" stroke="#0B2559" stroke-width="3"/>
+                        <path d="M60 10L108 41L99 121H21L12 41L60 10Z" fill="#165BD8"/>
+                        <!-- Mercusuar Merah -->
+                        <path d="M60 22V30M54 32H66L63 26H57L54 32Z" fill="#DC2626" stroke="#DC2626" stroke-width="1.5"/>
+                        <path d="M55 34H65L68 74H52L55 34Z" fill="#DC2626"/>
+                        <!-- Perahu Layar Kuning Emas -->
+                        <path d="M58 40L38 69H58V40Z" fill="#EAB308"/>
+                        <path d="M62 44L82 69H62V44Z" fill="#FACC15"/>
+                        <path d="M40 72H80L74 78H46L40 72Z" fill="#EAB308"/>
+                        <!-- Ombak Maritim -->
+                        <path d="M35 83C41 79 47 87 53 83C59 79 65 87 71 83C77 79 81 85 85 83" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Buku Terbuka -->
+                        <path d="M60 88C54 85 45 86 41 89V102C46 99 54 99 60 102C66 99 74 99 79 102V89C75 86 66 85 60 88Z" fill="#FFFFFF" stroke="#0B2559" stroke-width="1.5"/>
+                        <path d="M60 88V102" stroke="#165BD8" stroke-width="1.5"/>
+                        <!-- Padi (Kiri) & Kapas (Kanan) Ringkas -->
+                        <path d="M43 106C28 96 22 72 34 50" stroke="#EAB308" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+                        <path d="M77 106C92 96 98 72 86 50" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="88" cy="54" r="3.5" fill="#FFFFFF"/>
+                        <circle cx="91" cy="67" r="3.5" fill="#FFFFFF"/>
+                        <circle cx="90" cy="80" r="3.5" fill="#FFFFFF"/>
+                        <circle cx="85" cy="93" r="3.5" fill="#FFFFFF"/>
+                        <!-- Teks Bawah -->
+                        <text x="60" y="116" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="9.5" letter-spacing="0.4">SMP N 8 BANTAN</text>
+                    </svg>
+                    <div class="leading-tight">
+                        <div id="nav-title" class="font-heading font-extrabold text-base sm:text-lg tracking-tight text-white transition-colors">
+                            SMPN 8 BANTAN
+                        </div>
+                        <div id="nav-subtitle" class="text-xs font-medium text-blue-100/90 transition-colors">
+                            Kabupaten Bengkalis, Riau
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Menu Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold">
+                    <a href="#beranda" class="nav-link hover:text-gold transition-colors">Beranda</a>
+                    <a href="#sambutan" class="nav-link hover:text-gold transition-colors">Sambutan</a>
+                    <a href="#visi-misi" class="nav-link hover:text-gold transition-colors">Visi &amp; Misi</a>
+                    <a href="#profil" class="nav-link hover:text-gold transition-colors">Keunggulan</a>
+                    <a href="#guru" class="nav-link hover:text-gold transition-colors">Guru &amp; Staf</a>
+                    <a href="#galeri" class="nav-link hover:text-gold transition-colors">Galeri</a>
+                    <a href="#berita" class="nav-link hover:text-gold transition-colors">Mading &amp; Berita</a>
+                </nav>
+
+                <!-- Tombol Aksi & Mobile Menu Button -->
+                <div class="flex items-center gap-3">
+                    <a href="#spmb" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-xs sm:text-sm shadow-md transition-all">
+                        <span>SPMB 2026</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Buka Menu Navigasi" class="lg:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-colors cursor-pointer">
+                        <i data-lucide="menu" id="mobile-menu-icon" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white text-ocean border-t border-slate-100 shadow-2xl">
+            <div class="px-5 py-5 space-y-2 flex flex-col font-semibold text-sm">
+                <a href="#beranda" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Beranda</a>
+                <a href="#sambutan" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Sambutan Kepala Sekolah</a>
+                <a href="#visi-misi" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Visi &amp; Misi</a>
+                <a href="#profil" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Profil &amp; Keunggulan</a>
+                <a href="#guru" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Direktori Guru &amp; Staf</a>
+                <a href="#galeri" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Galeri Sekolah</a>
+                <a href="#berita" onclick="toggleMobileMenu()" class="px-4 py-3 rounded-xl hover:bg-blue-50">Mading OSIS &amp; Berita</a>
+                <a href="#spmb" onclick="toggleMobileMenu()" class="mt-2 px-5 py-3.5 rounded-xl bg-bantan text-white text-center font-heading font-bold shadow-md">
+                    Informasi SPMB 2026/2027
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         2. HERO SECTION FULL-BLEED + FLOATING STATS & PENGUMUMAN
+    ========================================================== -->
+    <section id="beranda" class="relative pb-12">
+        <!-- Area Foto Gedung Sekolah Full-Bleed -->
+        <div class="relative min-h-[82vh] sm:min-h-[86vh] flex items-center pt-28 pb-28 sm:pb-32 overflow-hidden">
+            <!-- Foto Latar Gedung Sekolah -->
+            <img
+                src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1920&q=85"
+                alt="Lingkungan Gedung SMPN 8 Bantan"
+                onerror="this.src='https://placehold.co/1920x1080/0B2559/FFFFFF?text=SMPN+8+Bantan'"
+                class="absolute inset-0 w-full h-full object-cover object-center scale-105"
+            />
+            <!-- Scrim Overlay Gelap Berlapis untuk Kontras Maksimal -->
+            <div class="absolute inset-0 hero-scrim"></div>
+
+            <!-- Konten Utama Hero -->
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="max-w-3xl space-y-6">
+                    <!-- Badge Identitas Sekolah -->
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-ocean/80 backdrop-blur-md border border-gold/40 text-xs sm:text-sm font-semibold text-white shadow-lg">
+                        <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+                        <span>Terakreditasi B • NPSN 10496657 • Negeri</span>
+                    </div>
+
+                    <!-- Headline Utama -->
+                    <h1 class="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.12] tracking-tight hero-text-shadow">
+                        Membangun Generasi <span class="text-gold">Cerdas, Berkarakter</span> &amp; Siap Masa Depan
+                    </h1>
+
+                    <!-- Subheadline Ringkas -->
+                    <p class="text-base sm:text-lg text-slate-100 leading-relaxed max-w-2xl hero-subtext-shadow">
+                        Berdiri di Desa Muntai, Kecamatan Bantan, SMPN 8 Bantan menghadirkan lingkungan belajar asri, pendidik berdedikasi, dan literasi digital untuk membimbing potensi siswa.
+                    </p>
+
+                    <!-- 2 Tombol CTA -->
+                    <div class="pt-2 flex flex-wrap items-center gap-4">
+                        <a href="#spmb" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-sm sm:text-base shadow-xl shadow-black/25 transition-all hover:-translate-y-0.5">
+                            <span>Info SPMB 2026/2027</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#profil" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-heading font-semibold text-sm sm:text-base border border-white/35 transition-all">
+                            <i data-lucide="compass" class="w-4 h-4 text-gold"></i>
+                            <span>Jelajahi Sekolah</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Stats Bar (Data Riil Kemendikdasmen SMPN 8 Bantan) -->
+        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 sm:-mt-20">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 bg-white rounded-3xl p-6 sm:p-8 shadow-2xl shadow-ocean/10 border border-slate-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-bantan flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading text-2xl sm:text-3xl font-extrabold text-ocean">83</div>
+                        <div class="text-xs sm:text-sm font-medium text-slate-500">Siswa Aktif</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading text-2xl sm:text-3xl font-extrabold text-ocean">12</div>
+                        <div class="text-xs sm:text-sm font-medium text-slate-500">Guru &amp; Staf</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading text-2xl sm:text-3xl font-extrabold text-ocean">4</div>
+                        <div class="text-xs sm:text-sm font-medium text-slate-500">Rombel Belajar</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-ocean flex items-center justify-center shrink-0">
+                        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="font-heading text-2xl sm:text-3xl font-extrabold text-ocean">2010</div>
+                        <div class="text-xs sm:text-sm font-medium text-slate-500">Berdiri Sejak</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Pengumuman Penting & Agenda Terdekat (Trust Signal Orang Tua) -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+            <div class="rounded-2xl bg-blue-50/90 border border-blue-200/70 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bantan text-white text-xs font-bold shrink-0">
+                        <i data-lucide="megaphone" class="w-3.5 h-3.5 text-gold"></i>
+                        Info Penting
+                    </span>
+                    <p class="text-xs sm:text-sm font-medium text-ocean">
+                        Penilaian Akhir Semester (PAS) Ganjil dimulai <strong>8 Desember 2026</strong> • Informasi pra-pendaftaran SPMB 2026/2027 telah dibuka.
+                    </p>
+                </div>
+                <a href="#spmb" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-bantan hover:text-ocean shrink-0 transition-colors">
+                    <span>Cek Info SPMB</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         3. SEKSI SAMBUTAN KEPALA SEKOLAH (EDITORIAL SPLIT LAYOUT)
+    ========================================================== -->
+    <section id="sambutan" class="py-20 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center reveal">
+                <!-- Potret Kepala Sekolah -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-ocean/15 border border-slate-100 aspect-[4/5] bg-slate-100">
+                        <img
+                            src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=900&q=85"
+                            alt="Kepala Sekolah SMPN 8 Bantan - M. Tabri, M.Pd"
+                            onerror="this.src='https://placehold.co/800x1000/0B2559/FFFFFF?text=M.+Tabri,+M.Pd'"
+                            class="w-full h-full object-cover object-top"
+                        />
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ocean/95 via-ocean/60 to-transparent p-6 pt-16 text-white">
+                            <div class="font-heading font-bold text-xl">M. Tabri, M.Pd</div>
+                            <div class="text-xs sm:text-sm text-gold font-medium mt-0.5">Kepala Sekolah SMPN 8 Bantan</div>
+                        </div>
+                    </div>
+                    <!-- Aksen Dekoratif Emas -->
+                    <div class="hidden sm:block absolute -bottom-5 -right-5 w-28 h-28 rounded-3xl border-2 border-gold/50 -z-10"></div>
+                </div>
+
+                <!-- Teks Sambutan Editorial -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan">
+                        <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                        Sambutan Kepala Sekolah
+                    </div>
+
+                    <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean leading-tight">
+                        Menyiapkan Generasi Pesisir Bantan yang Tangguh &amp; Berakhlak Mulia
+                    </h2>
+
+                    <blockquote class="font-editorial italic text-xl sm:text-2xl text-ocean/90 leading-relaxed border-l-4 border-gold pl-5 py-1">
+                        “Pendidikan terbaik tumbuh dari sinergi hangat antara guru yang menginspirasi, orang tua yang peduli, dan ruang belajar yang memerdekakan potensi setiap anak.”
+                    </blockquote>
+
+                    <div class="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+                        <p>
+                            Assalamu’alaikum Warahmatullahi Wabarakatuh. Selamat datang di portal resmi <strong>SMPN 8 Bantan</strong>. Kehadiran website ini merupakan wujud komitmen kami dalam menghadirkan keterbukaan informasi sekolah, mendukung literasi digital, serta memudahkan komunikasi antara sekolah, siswa, dan orang tua di Desa Muntai dan sekitarnya.
+                        </p>
+                        <p>
+                            Bersama 12 tenaga pendidik dan kependidikan yang berdedikasi, kami terus membimbing 83 peserta didik kami untuk unggul tidak hanya dalam akademik, tetapi juga dalam karakter, kedisiplinan, dan kreativitas.
+                        </p>
+                    </div>
+
+                    <!-- Elemen Tanda Tangan Elegan -->
+                    <div class="pt-4 flex items-center gap-5 border-t border-slate-100">
+                        <svg viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-36 h-12 text-ocean">
+                            <path d="M12 40C24 14 32 10 30 38C29 44 42 18 52 16C58 15 48 39 58 38C70 37 78 24 88 26C95 27 89 37 100 36C116 35 138 28 166 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 46C60 41 110 38 154 39" stroke="#EAB308" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        <div>
+                            <div class="font-heading font-bold text-sm text-ocean">M. Tabri, M.Pd</div>
+                            <div class="text-xs text-slate-500">Desa Muntai, Kec. Bantan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         3B. SEKSI VISI, MISI & NILAI INTI (TYPOGRAPHIC BREATHER)
+    ========================================================== -->
+    <section id="visi-misi" class="py-20 sm:py-24 pattern-bantan border-t border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start reveal">
+                <!-- Visi Sekolah -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan">
+                        <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                        Arah &amp; Jati Diri Sekolah
+                    </div>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean leading-tight">
+                        Visi &amp; Nilai Inti SMPN 8 Bantan
+                    </h2>
+                    <div class="rounded-3xl bg-ocean text-white p-7 sm:p-8 shadow-xl shadow-ocean/10 relative overflow-hidden">
+                        <div class="text-xs font-bold uppercase tracking-widest text-gold mb-3">Visi Sekolah</div>
+                        <p class="font-editorial italic text-xl sm:text-2xl leading-relaxed text-white">
+                            “Terwujudnya peserta didik yang beriman, berakhlak mulia, unggul dalam prestasi, berwawasan lingkungan, serta cakap literasi digital.”
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 Pilar Misi & Nilai Inti (Berbasis Ikon & Tipografi Bersih) -->
+                <div class="lg:col-span-7 grid sm:grid-cols-2 gap-5">
+                    <div class="rounded-3xl bg-white p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-11 h-11 rounded-2xl bg-blue-50 text-bantan flex items-center justify-center mb-4">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-ocean">Karakter &amp; Budi Pekerti</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Menanamkan nilai keimanan, kedisiplinan, dan santun budaya Melayu pesisir dalam setiap aktivitas keseharian sekolah.
+                        </p>
+                    </div>
+
+                    <div class="rounded-3xl bg-white p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+                            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-ocean">Pembelajaran Bermakna</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Menerapkan metode belajar aktif, kolaboratif, dan pendampingan personal sesuai minat serta bakat peserta didik.
+                        </p>
+                    </div>
+
+                    <div class="rounded-3xl bg-white p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
+                            <i data-lucide="laptop" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-ocean">Literasi &amp; Adaptasi Digital</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Mendorong kebiasaan membaca melalui perpustakaan digital Kubuku dan pemanfaatan teknologi informasi secara bijak.
+                        </p>
+                    </div>
+
+                    <div class="rounded-3xl bg-white p-6 sm:p-7 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-ocean flex items-center justify-center mb-4">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-ocean">Sinergi Orang Tua &amp; Sekolah</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                            Menjaga komunikasi terbuka dan transparan bersama wali murid serta masyarakat Desa Muntai demi kemajuan siswa.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. SEKSI VISUAL SEKOLAH & KEUNGGULAN (BENTO GRID MODERN)
+    ========================================================== -->
+    <section id="profil" class="py-20 sm:py-24 bg-white border-y border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl mb-12 reveal">
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan mb-3">
+                    <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                    Profil &amp; Keunggulan
+                </div>
+                <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean leading-tight">
+                    Ruang Tumbuh yang Nyaman, Asri &amp; Melek Digital
+                </h2>
+            </div>
+
+            <!-- Bento Grid 4 Kartu -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 reveal">
+                <!-- Bento 1 (Besar Kiri) -->
+                <div onclick="openLightbox(0)" class="md:col-span-7 group relative rounded-3xl overflow-hidden min-h-[300px] sm:min-h-[340px] cursor-pointer shadow-md">
+                    <img
+                        src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80"
+                        alt="Gedung Sekolah Asri SMPN 8 Bantan"
+                        onerror="this.src='https://placehold.co/1200x700/0B2559/FFFFFF?text=Gedung+Sekolah+Asri'"
+                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean/95 via-ocean/35 to-transparent"></div>
+                    <div class="relative z-10 h-full p-7 sm:p-8 flex flex-col justify-end text-white">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold text-ocean text-xs font-bold w-fit mb-3">Lingkungan Sekolah</span>
+                        <h3 class="font-heading text-2xl font-bold">Gedung &amp; Halaman Sekolah Asri</h3>
+                        <p class="text-sm text-slate-200 mt-1.5 max-w-lg">Lingkungan belajar yang tenang, bersih, dan tertata di Desa Muntai mendukung fokus belajar siswa setiap pagi.</p>
+                    </div>
+                </div>
+
+                <!-- Bento 2 (Kanan Atas) -->
+                <div onclick="openLightbox(1)" class="md:col-span-5 group relative rounded-3xl overflow-hidden min-h-[300px] sm:min-h-[340px] cursor-pointer shadow-md">
+                    <img
+                        src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80"
+                        alt="Pembelajaran Interaktif di Ruang Kelas"
+                        onerror="this.src='https://placehold.co/900x700/165BD8/FFFFFF?text=Ruang+Kelas+Kondusif'"
+                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean/95 via-ocean/40 to-transparent"></div>
+                    <div class="relative z-10 h-full p-7 flex flex-col justify-end text-white">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold w-fit mb-3">4 Rombel Aktif</span>
+                        <h3 class="font-heading text-xl font-bold">Rasio Kelas Ideal &amp; Personal</h3>
+                        <p class="text-sm text-slate-200 mt-1.5">Setiap siswa mendapatkan perhatian penuh dari guru mata pelajaran dan wali kelas.</p>
+                    </div>
+                </div>
+
+                <!-- Bento 3 (Kiri Bawah) -->
+                <div onclick="openLightbox(2)" class="md:col-span-5 group relative rounded-3xl overflow-hidden min-h-[280px] cursor-pointer shadow-md">
+                    <img
+                        src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=80"
+                        alt="Perpustakaan Digital Kubuku SMPN 8 Bantan"
+                        onerror="this.src='https://placehold.co/900x600/0B2559/FFFFFF?text=Perpustakaan+Digital'"
+                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean/95 via-ocean/45 to-transparent"></div>
+                    <div class="relative z-10 h-full p-7 flex flex-col justify-end text-white">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bantan text-white text-xs font-bold w-fit mb-3">Kubuku Digital</span>
+                        <h3 class="font-heading text-xl font-bold">Perpustakaan Digital Sekolah</h3>
+                        <p class="text-sm text-slate-200 mt-1.5">Akses ratusan buku pelajaran &amp; bacaan literasi langsung melalui aplikasi resmi sekolah.</p>
+                    </div>
+                </div>
+
+                <!-- Bento 4 (Kanan Bawah) -->
+                <div onclick="openLightbox(3)" class="md:col-span-7 group relative rounded-3xl overflow-hidden min-h-[280px] cursor-pointer shadow-md">
+                    <img
+                        src="https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1200&q=80"
+                        alt="Ekstrakurikuler Pramuka dan OSIS SMPN 8 Bantan"
+                        onerror="this.src='https://placehold.co/1200x600/165BD8/FFFFFF?text=Ekstrakurikuler+%26+OSIS'"
+                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean/95 via-ocean/40 to-transparent"></div>
+                    <div class="relative z-10 h-full p-7 sm:p-8 flex flex-col justify-end text-white">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold w-fit mb-3">Pengembangan Diri</span>
+                        <h3 class="font-heading text-2xl font-bold">OSIS, Pramuka &amp; Seni Budaya Melayu</h3>
+                        <p class="text-sm text-slate-200 mt-1.5 max-w-lg">Wadah melatih kepemimpinan, kemandirian, olahraga, dan pelestarian seni budaya daerah Bengkalis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. DIREKTORI POTRET GURU & TENAGA KEPENDIDIKAN
+    ========================================================== -->
+    <section id="guru" class="py-20 sm:py-24 bg-slate-50/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan mb-3">
+                        <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                        Pendidik &amp; Tenaga Kependidikan
+                    </div>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean leading-tight">
+                        Guru Berdedikasi SMPN 8 Bantan
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-2">
+                        Didukung oleh 12 pendidik dan staf profesional yang siap membimbing prestasi akademik dan karakter siswa.
+                    </p>
+                </div>
+
+                <!-- Filter Kategori Guru -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterTeachers('semua')" data-cat="semua" class="teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-ocean text-white shadow-sm transition-all cursor-pointer">
+                        Semua
+                    </button>
+                    <button onclick="filterTeachers('mapel')" data-cat="mapel" class="teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                        Guru Mapel
+                    </button>
+                    <button onclick="filterTeachers('wali')" data-cat="wali" class="teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                        Wali Kelas
+                    </button>
+                    <button onclick="filterTeachers('staf')" data-cat="staf" class="teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                        Staf &amp; Pembina
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Potret Guru (Diisi via JavaScript) -->
+            <div id="teacher-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal"></div>
+
+            <!-- Tombol Lihat Semua Guru (Mengurangi Scroll Fatigue di Mobile) -->
+            <div id="teacher-toggle-wrap" class="mt-10 text-center reveal">
+                <button id="teacher-toggle-btn" onclick="toggleShowAllTeachers()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-200/80 hover:bg-ocean hover:text-white text-ocean text-sm font-semibold transition-all duration-300 cursor-pointer">
+                    <span id="teacher-toggle-text">Lihat Seluruh 8 Profil Guru</span>
+                    <i data-lucide="chevron-down" id="teacher-toggle-icon" class="w-4 h-4 transition-transform duration-300"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         6. GALERI FOTO KEGIATAN & FASILITAS (DENGAN LIGHTBOX)
+    ========================================================== -->
+    <section id="galeri" class="py-20 sm:py-24 bg-white border-t border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan mb-3">
+                        <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                        Dokumentasi Sekolah
+                    </div>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean">
+                        Galeri Kegiatan &amp; Fasilitas
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500">Klik foto untuk melihat tampilan penuh</p>
+            </div>
+
+            <!-- Grid Galeri (Diisi via JavaScript) -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal"></div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         7. MADING DIGITAL OSIS & BERITA TERBARU (KLIK -> MODAL BACA)
+    ========================================================== -->
+    <section id="berita" class="py-20 sm:py-24 bg-slate-50/70 border-t border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-bantan mb-3">
+                        <span class="w-8 h-0.5 bg-gold rounded-full"></span>
+                        Kabar Sekolah &amp; Karya Siswa
+                    </div>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-ocean">
+                        Mading OSIS &amp; Berita Terbaru
+                    </h2>
+                </div>
+                <span class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-full w-fit">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    Dikelola OSIS • Terverifikasi Guru
+                </span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-7 reveal">
+                <!-- Berita 1 -->
+                <article onclick="openArticleModal(0)" class="group rounded-3xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer">
+                    <div class="aspect-[16/10] overflow-hidden relative">
+                        <img
+                            src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80"
+                            alt="Prestasi Pramuka SMPN 8 Bantan"
+                            onerror="this.src='https://placehold.co/800x500/0B2559/FFFFFF?text=Berita+Sekolah'"
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-ocean/90 text-white text-xs font-semibold backdrop-blur-sm">Prestasi</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="text-xs font-medium text-slate-500 mb-2">2 Desember 2026 • Redaksi OSIS</div>
+                        <h3 class="font-heading font-bold text-lg text-ocean group-hover:text-bantan transition-colors leading-snug">
+                            Regu Pramuka SMPN 8 Bantan Raih Penghargaan di Perkemahan Kecamatan
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2.5 line-clamp-3 flex-1">
+                            Kekompakan dan disiplin siswa membuahkan hasil membanggakan dalam ajang perkemahan tingkat Kecamatan Bantan tahun ini.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-bold text-bantan group-hover:gap-2.5 transition-all">
+                            <span>Baca Selengkapnya</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Berita 2 -->
+                <article onclick="openArticleModal(1)" class="group rounded-3xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer">
+                    <div class="aspect-[16/10] overflow-hidden relative">
+                        <img
+                            src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80"
+                            alt="Gerakan Literasi Digital Kubuku"
+                            onerror="this.src='https://placehold.co/800x500/165BD8/FFFFFF?text=Literasi+Digital'"
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-bantan/90 text-white text-xs font-semibold backdrop-blur-sm">Literasi</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="text-xs font-medium text-slate-500 mb-2">25 November 2026 • Perpustakaan</div>
+                        <h3 class="font-heading font-bold text-lg text-ocean group-hover:text-bantan transition-colors leading-snug">
+                            Optimalisasi Perpustakaan Digital Kubuku untuk Budaya Baca Siswa
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2.5 line-clamp-3 flex-1">
+                            Siswa kini dapat meminjam dan membaca ratusan koleksi e-book pelajaran serta fiksi edukatif kapan saja melalui ponsel.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-bold text-bantan group-hover:gap-2.5 transition-all">
+                            <span>Baca Selengkapnya</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Berita 3 -->
+                <article onclick="openArticleModal(2)" class="group rounded-3xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer">
+                    <div class="aspect-[16/10] overflow-hidden relative">
+                        <img
+                            src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80"
+                            alt="Peringatan Hari Guru Nasional di SMPN 8 Bantan"
+                            onerror="this.src='https://placehold.co/800x500/0B2559/FFFFFF?text=Hari+Guru'"
+                            class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-gold text-ocean text-xs font-bold">Kegiatan</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="text-xs font-medium text-slate-500 mb-2">19 November 2026 • Mading OSIS</div>
+                        <h3 class="font-heading font-bold text-lg text-ocean group-hover:text-bantan transition-colors leading-snug">
+                            Apresiasi Karya Siswa &amp; Pentas Seni Peringatan Hari Guru Nasional
+                        </h3>
+                        <p class="text-sm text-slate-600 mt-2.5 line-clamp-3 flex-1">
+                            OSIS dan seluruh siswa mempersembahkan pembacaan puisi, tarian Melayu pesisir, serta pameran karya kreatif di halaman sekolah.
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-bold text-bantan group-hover:gap-2.5 transition-all">
+                            <span>Baca Selengkapnya</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         8. BANNER CTA SPMB 2026/2027
+    ========================================================== -->
+    <section id="spmb" class="py-16 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="relative rounded-[2rem] bg-gradient-to-br from-ocean via-ocean to-bantan p-8 sm:p-12 lg:p-16 overflow-hidden shadow-2xl shadow-ocean/20">
+                <!-- Siluet Ombak Maritim Halus -->
+                <svg class="absolute bottom-0 right-0 w-96 h-48 text-white/5 pointer-events-none" viewBox="0 0 400 200" fill="none">
+                    <path d="M0 120C60 80 120 160 180 120C240 80 300 160 400 110V200H0V120Z" fill="currentColor"/>
+                </svg>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div class="max-w-2xl space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-gold text-xs font-bold uppercase tracking-wider">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            SPMB Tahun Ajaran 2026/2027
+                        </span>
+                        <h2 class="font-heading text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+                            Mari Bergabung Bersama Keluarga Besar SMPN 8 Bantan
+                        </h2>
+                        <p class="text-sm sm:text-base text-blue-100 leading-relaxed">
+                            Pendaftaran resmi terintegrasi dengan portal SPMB Dinas Pendidikan Kabupaten Bengkalis. Hubungi panitia sekolah jika membutuhkan panduan pendaftaran berkas.
+                        </p>
+                    </div>
+
+                    <div class="shrink-0 flex flex-col sm:flex-row gap-3">
+                        <a href="https://spmb.bengkaliskab.go.id/ppdb_disdik/kelulusan_ppdb" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-sm sm:text-base shadow-lg transition-all">
+                            <span>Portal SPMB Bengkalis</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://wa.me/628127695890?text=Halo%20Admin%20SMPN%208%20Bantan,%20saya%20ingin%20bertanya%20informasi%20SPMB." target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-heading font-semibold text-sm sm:text-base border border-white/30 transition-all">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-gold"></i>
+                            <span>Tanya via WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         9. FOOTER DEEP OCEAN NAVY
+    ========================================================== -->
+    <footer class="bg-ocean text-white pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                <!-- Identitas Sekolah -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-bantan flex items-center justify-center font-heading font-extrabold text-gold border border-white/20">
+                            8B
+                        </div>
+                        <div>
+                            <div class="font-heading font-extrabold text-lg">SMPN 8 BANTAN</div>
+                            <div class="text-xs text-blue-200">NPSN: 10496657 • Akreditasi B</div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-blue-100/85 leading-relaxed max-w-md">
+                        Sekolah Menengah Pertama Negeri di Desa Muntai, Kecamatan Bantan, Kabupaten Bengkalis, Provinsi Riau. Berkomitmen mencetak siswa berakhlak mulia, cerdas, dan cakap digital.
+                    </p>
+                </div>
+
+                <!-- Navigasi Cepat -->
+                <div class="md:col-span-3 space-y-3">
+                    <h3 class="font-heading font-bold text-white text-sm uppercase tracking-wider">Tautan Cepat</h3>
+                    <ul class="space-y-2.5 text-sm text-blue-100/85">
+                        <li><a href="#sambutan" class="hover:text-gold transition-colors">Sambutan Kepala Sekolah</a></li>
+                        <li><a href="#visi-misi" class="hover:text-gold transition-colors">Visi &amp; Misi</a></li>
+                        <li><a href="#guru" class="hover:text-gold transition-colors">Direktori Guru &amp; Staf</a></li>
+                        <li><a href="#galeri" class="hover:text-gold transition-colors">Galeri Sekolah</a></li>
+                        <li><a href="#berita" class="hover:text-gold transition-colors">Mading OSIS &amp; Berita</a></li>
+                    </ul>
+                </div>
+
+                <!-- Alamat & Kontak -->
+                <div class="md:col-span-4 space-y-3">
+                    <h3 class="font-heading font-bold text-white text-sm uppercase tracking-wider">Kontak Resmi</h3>
+                    <ul class="space-y-3 text-sm text-blue-100/90">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-1"></i>
+                            <div>
+                                <span>Jl. Parit Tengah, Desa Muntai, Kec. Bantan, Kab. Bengkalis, Prov. Riau 28763</span>
+                                <a href="https://www.google.com/maps/search/?api=1&query=SMPN+8+Bantan+Desa+Muntai+Bengkalis" target="_blank" rel="noopener" class="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-gold hover:underline">
+                                    <span>Buka di Google Maps</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0"></i>
+                            <a href="https://wa.me/628127695890" target="_blank" rel="noopener" class="hover:text-gold transition-colors">08127695890 (Telepon / WhatsApp)</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0"></i>
+                            <a href="mailto:smpn8bantan@gmail.com" class="hover:text-gold transition-colors">smpn8bantan@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-blue-100/80">
+                <div>&copy; 2026 SMPN 8 Bantan, Kabupaten Bengkalis. Seluruh hak cipta dilindungi.</div>
+                <div>Dirancang dengan Identitas Visual Resmi SMPN 8 Bantan</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         MODAL LIGHTBOX GALERI FOTO
+    ========================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-50 bg-ocean/90 backdrop-blur-md hidden items-center justify-center p-4 sm:p-6">
+        <div class="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" aria-label="Tutup Galeri" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-ocean/80 hover:bg-ocean text-white flex items-center justify-center transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="bg-slate-900 max-h-[68vh] overflow-hidden flex items-center justify-center">
+                <img id="lightbox-img" src="" alt="" class="w-full h-full max-h-[68vh] object-cover" />
+            </div>
+            <div class="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 id="lightbox-title" class="font-heading font-bold text-lg text-ocean"></h3>
+                    <p id="lightbox-desc" class="text-sm text-slate-600 mt-0.5"></p>
+                </div>
+                <span class="text-xs font-semibold text-bantan bg-blue-50 px-3 py-1 rounded-full self-start sm:self-center">SMPN 8 Bantan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL BACA ARTIKEL MADING & BERITA (ANTI DEAD-END UI)
+    ========================================================== -->
+    <div id="article-modal" onclick="closeArticleModal()" class="fixed inset-0 z-50 bg-ocean/85 backdrop-blur-md hidden items-center justify-center p-4 sm:p-6">
+        <div class="relative max-w-2xl w-full max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl" onclick="event.stopPropagation()">
+            <button onclick="closeArticleModal()" aria-label="Tutup Artikel" class="sticky top-4 float-right mr-4 z-10 w-10 h-10 rounded-full bg-ocean/80 hover:bg-ocean text-white flex items-center justify-center transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="aspect-[16/9] bg-slate-900 -mt-10">
+                <img id="article-modal-img" src="" alt="" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-6 sm:p-8 space-y-4">
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                    <span id="article-modal-cat" class="px-3 py-1 rounded-full bg-blue-50 text-bantan"></span>
+                    <span id="article-modal-meta" class="text-slate-500"></span>
+                </div>
+                <h3 id="article-modal-title" class="font-heading text-2xl sm:text-3xl font-extrabold text-ocean leading-snug"></h3>
+                <div id="article-modal-body" class="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed"></div>
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        Terverifikasi Admin Guru SMPN 8 Bantan
+                    </span>
+                    <button onclick="closeArticleModal()" class="px-5 py-2 rounded-full bg-ocean text-white text-xs sm:text-sm font-semibold hover:bg-bantan transition-colors cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Mengambang WhatsApp Sekolah (Akses Cepat Orang Tua) -->
+    <a href="https://wa.me/628127695890?text=Assalamu'alaikum%20Admin%20SMPN%208%20Bantan,%20saya%20ingin%20bertanya%20mengenai%20informasi%20sekolah." target="_blank" rel="noopener" aria-label="Hubungi SMPN 8 Bantan via WhatsApp" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-bold text-xs sm:text-sm shadow-xl shadow-emerald-900/25 transition-all hover:scale-105">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="hidden sm:inline">Hubungi Sekolah</span>
+    </a>
+
+    <!-- =========================================================
+         JAVASCRIPT INTERAKTIF
+    ========================================================== -->
+    <script>
+        // 1. Data Profil Guru & Tenaga Kependidikan
+        const teachers = [
+            {
+                name: 'Siti Rahmah, S.Pd',
+                role: 'Guru Bahasa Indonesia • Wali Kelas IX',
+                badge: 'Wali Kelas',
+                cat: 'wali',
+                photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Ahmad Fauzi, S.Pd',
+                role: 'Guru Matematika • Wakil Kurikulum',
+                badge: 'Guru Mapel',
+                cat: 'mapel',
+                photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Nurul Hidayah, S.Pd',
+                role: 'Guru IPA • Pembina OSIS',
+                badge: 'Pembina OSIS',
+                cat: 'staf',
+                photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Hendra Gunawan, S.Pd',
+                role: 'Guru PJOK • Pembina Pramuka',
+                badge: 'Pembina',
+                cat: 'staf',
+                photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Dewi Sartika, S.Pd',
+                role: 'Guru Bahasa Inggris • Wali Kelas VIII',
+                badge: 'Wali Kelas',
+                cat: 'wali',
+                photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Rizky Pratama, S.Kom',
+                role: 'Guru Informatika • Operator Sekolah',
+                badge: 'Guru Mapel',
+                cat: 'mapel',
+                photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Rina Marlina, S.Pd.I',
+                role: 'Guru PAI • Wali Kelas VII',
+                badge: 'Wali Kelas',
+                cat: 'wali',
+                photo: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                name: 'Budi Santoso, S.E',
+                role: 'Kepala Tata Usaha & Administrasi',
+                badge: 'Tata Usaha',
+                cat: 'staf',
+                photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // 2. Data Galeri Fasilitas & Kegiatan Sekolah
+        const galleryItems = [
+            {
+                title: 'Gedung & Halaman Utama Sekolah',
+                desc: 'Suasana pagi yang asri dan bersih di lingkungan SMPN 8 Bantan, Desa Muntai.',
+                photo: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                title: 'Kegiatan Belajar Mengajar Aktif',
+                desc: 'Diskusi interaktif di ruang kelas dengan pendampingan langsung oleh guru.',
+                photo: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                title: 'Sudut Literasi & Perpustakaan Kubuku',
+                desc: 'Menumbuhkan budaya membaca siswa melalui buku cetak dan koleksi digital.',
+                photo: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                title: 'Kegiatan Ekstrakurikuler & Pramuka',
+                desc: 'Pembentukan karakter disiplin, kemandirian, dan kerja sama tim siswa.',
+                photo: 'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                title: 'Praktikum Sains & Komputer',
+                desc: 'Pengenalan eksperimen sains dan keterampilan teknologi informasi sejak dini.',
+                photo: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80'
+            },
+            {
+                title: 'Upacara & Apel Pagi Kebangsaan',
+                desc: 'Menanamkan rasa cinta tanah air dan kedisiplinan setiap hari Senin.',
+                photo: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80'
+            }
+        ];
+
+        // 3. Data Artikel Mading OSIS & Berita Terbaru
+        const articles = [
+            {
+                title: 'Regu Pramuka SMPN 8 Bantan Raih Penghargaan di Perkemahan Kecamatan',
+                category: 'Prestasi',
+                meta: '2 Desember 2026 • Redaksi OSIS',
+                photo: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80',
+                paragraphs: [
+                    'Regu Pramuka penggalang putra dan putri SMPN 8 Bantan berhasil menorehkan prestasi membanggakan dalam ajang Perkemahan Tingkat Kecamatan Bantan tahun 2026.',
+                    'Berkat latihan rutin yang didampingi oleh pembina Pramuka Bapak Hendra Gunawan, S.Pd, para siswa tampil unggul pada cabang lomba pionering, sandi morse, dan pentas seni budaya Melayu.',
+                    'Kepala Sekolah Bapak M. Tabri, M.Pd menyampaikan apresiasi setinggi-tingginya kepada seluruh siswa serta dukungan orang tua yang senantiasa memotivasi pengembangan karakter di luar kelas.'
+                ]
+            },
+            {
+                title: 'Optimalisasi Perpustakaan Digital Kubuku untuk Budaya Baca Siswa',
+                category: 'Literasi',
+                meta: '25 November 2026 • Perpustakaan',
+                photo: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=80',
+                paragraphs: [
+                    'Sebagai bagian dari penguatan literasi sekolah, SMPN 8 Bantan terus mendorong pemanfaatan aplikasi Perpustakaan Digital SMPN 8 Bantan berbasis Kubuku yang tersedia di Google Play.',
+                    'Melalui aplikasi ini, seluruh 83 peserta didik dapat meminjam dan membaca ratusan koleksi buku pelajaran, ensiklopedia sains, hingga bacaan fiksi edukatif langsung dari ponsel masing-masing.',
+                    'Program 15 menit membaca sebelum jam pelajaran pertama juga rutin dijalankan bersama wali kelas untuk menumbuhkan minat baca sejak dini.'
+                ]
+            },
+            {
+                title: 'Apresiasi Karya Siswa & Pentas Seni Peringatan Hari Guru Nasional',
+                category: 'Kegiatan',
+                meta: '19 November 2026 • Mading OSIS',
+                photo: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=1000&q=80',
+                paragraphs: [
+                    'Suasana haru dan penuh kebanggaan menyelimuti halaman SMPN 8 Bantan pada peringatan Hari Guru Nasional. Pengurus OSIS menginisiasi rangkaian acara apresiasi bagi seluruh 12 guru dan tenaga kependidikan.',
+                    'Para siswa mempersembahkan pembacaan puisi karya sendiri, tarian tradisional Melayu pesisir, serta pameran mading kreatif yang seluruhnya telah melalui tahap kurasi bersama Pembina OSIS.',
+                    'Kegiatan ini menjadi momentum mempererat rasa kekeluargaan antara siswa, guru, dan masyarakat Desa Muntai.'
+                ]
+            }
+        ];
+
+        // State Tampilan Direktori Guru (Default: 4 kartu agar ringkas di ponsel)
+        let currentTeacherFilter = 'semua';
+        let showAllTeachers = false;
+
+        // Render Kartu Potret Guru
+        function renderTeachers(filter = 'semua') {
+            currentTeacherFilter = filter;
+            const grid = document.getElementById('teacher-grid');
+            const toggleWrap = document.getElementById('teacher-toggle-wrap');
+            const toggleText = document.getElementById('teacher-toggle-text');
+            const toggleIcon = document.getElementById('teacher-toggle-icon');
+
+            const filtered = filter === 'semua' ? teachers : teachers.filter(t => t.cat === filter);
+            const list = (filter === 'semua' && !showAllTeachers) ? filtered.slice(0, 4) : filtered;
+
+            if (filter === 'semua' && filtered.length > 4) {
+                toggleWrap.classList.remove('hidden');
+                toggleText.textContent = showAllTeachers ? 'Tampilkan Lebih Ringkas' : `Lihat Seluruh ${filtered.length} Profil Guru`;
+                toggleIcon.style.transform = showAllTeachers ? 'rotate(180deg)' : 'rotate(0deg)';
+            } else {
+                toggleWrap.classList.add('hidden');
+            }
+
+            grid.innerHTML = list.map(t => `
+                <div class="group rounded-3xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="aspect-[3/4] overflow-hidden relative bg-slate-100">
+                        <img
+                            src="${t.photo}"
+                            alt="Potret ${t.name}"
+                            onerror="this.src='https://placehold.co/600x800/0B2559/FFFFFF?text=${encodeURIComponent(t.name)}'"
+                            class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-ocean/70 via-transparent to-transparent opacity-80"></div>
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-ocean text-xs font-bold shadow-sm">
+                            ${t.badge}
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-heading font-bold text-base text-ocean group-hover:text-bantan transition-colors">${t.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">${t.role}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleShowAllTeachers() {
+            showAllTeachers = !showAllTeachers;
+            renderTeachers(currentTeacherFilter);
+        }
+
+        function filterTeachers(cat) {
+            showAllTeachers = false;
+            document.querySelectorAll('.teacher-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-ocean text-white shadow-sm transition-all cursor-pointer';
+                } else {
+                    btn.className = 'teacher-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer';
+                }
+            });
+            renderTeachers(cat);
+        }
+
+        // Render Grid Galeri Foto
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = galleryItems.map((item, idx) => `
+                <div onclick="openLightbox(${idx})" class="group relative aspect-[4/3] rounded-3xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 bg-slate-100">
+                    <img
+                        src="${item.photo}"
+                        alt="${item.title}"
+                        onerror="this.src='https://placehold.co/800x600/0B2559/FFFFFF?text=${encodeURIComponent(item.title)}'"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-ocean/90 via-ocean/20 to-transparent opacity-85 group-hover:opacity-95 transition-opacity"></div>
+                    <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <h3 class="font-heading font-bold text-base leading-snug">${item.title}</h3>
+                        <p class="text-xs text-slate-200 mt-1 line-clamp-2">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Lightbox Controls
+        function openLightbox(idx) {
+            const item = galleryItems[idx];
+            if (!item) return;
+            document.getElementById('lightbox-img').src = item.photo;
+            document.getElementById('lightbox-img').alt = item.title;
+            document.getElementById('lightbox-title').textContent = item.title;
+            document.getElementById('lightbox-desc').textContent = item.desc;
+
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Article Reader Modal Controls
+        function openArticleModal(idx) {
+            const art = articles[idx];
+            if (!art) return;
+            document.getElementById('article-modal-img').src = art.photo;
+            document.getElementById('article-modal-img').alt = art.title;
+            document.getElementById('article-modal-cat').textContent = art.category;
+            document.getElementById('article-modal-meta').textContent = art.meta;
+            document.getElementById('article-modal-title').textContent = art.title;
+            document.getElementById('article-modal-body').innerHTML = art.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Navbar Transparan -> Putih Solid saat Scroll
+        function handleNavbarScroll() {
+            const navbar = document.getElementById('navbar');
+            const title = document.getElementById('nav-title');
+            const subtitle = document.getElementById('nav-subtitle');
+            const menuBtn = document.getElementById('mobile-menu-btn');
+
+            if (window.scrollY > 40) {
+                navbar.classList.remove('bg-transparent', 'text-white');
+                navbar.classList.add('bg-white/95', 'backdrop-blur-md', 'text-ocean', 'shadow-md', 'border-b', 'border-slate-100');
+                title.classList.remove('text-white');
+                title.classList.add('text-ocean');
+                subtitle.classList.remove('text-blue-100/90');
+                subtitle.classList.add('text-slate-500');
+                menuBtn.classList.remove('bg-white/10', 'hover:bg-white/20');
+                menuBtn.classList.add('bg-slate-100', 'hover:bg-slate-200', 'text-ocean');
+            } else {
+                navbar.classList.add('bg-transparent', 'text-white');
+                navbar.classList.remove('bg-white/95', 'backdrop-blur-md', 'text-ocean', 'shadow-md', 'border-b', 'border-slate-100');
+                title.classList.add('text-white');
+                title.classList.remove('text-ocean');
+                subtitle.classList.add('text-blue-100/90');
+                subtitle.classList.remove('text-slate-500');
+                menuBtn.classList.add('bg-white/10', 'hover:bg-white/20');
+                menuBtn.classList.remove('bg-slate-100', 'hover:bg-slate-200', 'text-ocean');
+            }
+        }
+
+        // Inisialisasi Halaman
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                renderTeachers('semua');
+                renderGallery();
+                handleNavbarScroll();
+                if (window.lucide) lucide.createIcons();
+
+                window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+
+                // Scroll Reveal Observer
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+                // Tutup Modal dengan tombol Escape
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeLightbox();
+                        closeArticleModal();
+                    }
+                });
+            } catch (err) {
+                console.error('Terjadi kesalahan saat inisialisasi halaman:', err);
+            }
+        });
+    </script>
+</body>
+</html>
