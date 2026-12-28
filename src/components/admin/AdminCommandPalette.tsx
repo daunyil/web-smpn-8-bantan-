@@ -46,6 +46,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const results = useMemo(
     () =>
@@ -97,6 +98,11 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    itemRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -137,10 +143,10 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[75vh] rounded-2xl bg-white shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+        className="w-full max-w-2xl max-h-[75vh] rounded-2xl bg-[#FAFBFD] shadow-2xl ring-1 ring-ocean/[0.08] flex flex-col overflow-hidden"
       >
         {/* Search Input */}
-        <div className="px-4 py-3.5 border-b border-slate-200 flex items-center gap-3 shrink-0">
+        <div className="px-4 py-3.5 border-b border-ocean/[0.08] flex items-center gap-3 shrink-0">
           <Search className="w-4 h-4 text-bantan shrink-0" />
           <input
             ref={inputRef}
@@ -182,6 +188,9 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                   return (
                     <button
                       key={item.id}
+                      ref={(el) => {
+                        itemRefs.current[idx] = el;
+                      }}
                       type="button"
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
@@ -189,7 +198,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                         onClose();
                       }}
                       className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                        active ? 'bg-blue-50 text-ocean' : 'text-slate-700 hover:bg-slate-50'
+                        active ? 'bg-[#E9EFF6] text-ocean' : 'text-slate-700 hover:bg-[#F3F6FA]'
                       }`}
                     >
                       <div className="min-w-0">
@@ -219,7 +228,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
         </div>
 
         {/* Shortcut Footer */}
-        <div className="px-4 py-2.5 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="px-4 py-2.5 border-t border-ocean/[0.06] bg-[#F3F6FA] text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <span>
             Gunakan panah <span className="font-mono font-semibold text-ocean">↑↓</span> untuk memilih dan{' '}
             <span className="font-mono font-semibold text-ocean">Enter</span> untuk membuka

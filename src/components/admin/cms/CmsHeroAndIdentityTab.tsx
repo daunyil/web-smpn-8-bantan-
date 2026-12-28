@@ -25,7 +25,7 @@ export const CmsHeroAndIdentityTab: React.FC<CmsHeroAndIdentityTabProps> = ({
     <div className="grid xl:grid-cols-12 gap-6 items-start">
       <form
         onSubmit={onSaveSettings}
-        className="xl:col-span-7 rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5"
+        className="xl:col-span-7 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5"
       >
         <div className="border-b border-slate-100 pb-3">
           <h3 className="font-heading font-bold text-base text-ocean">
@@ -139,9 +139,45 @@ export const CmsHeroAndIdentityTab: React.FC<CmsHeroAndIdentityTabProps> = ({
             mediaLibrary={mediaLibrary}
           />
         </div>
+
+        <div className="pt-4 border-t border-slate-100 space-y-3">
+          <label className="flex items-start gap-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={draft.showPantunCorner !== false}
+              onChange={(e) => setDraft({ ...draft, showPantunCorner: e.target.checked })}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-bantan focus:ring-bantan"
+            />
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold text-ocean">
+                Tampilkan Pojok Pantun Melayu di Beranda
+              </span>
+              <span className="block text-[11px] text-slate-500">
+                Berganti otomatis setiap hari dari bank 24 pantun Melayu pesisir Bantan.
+              </span>
+            </span>
+          </label>
+
+          {draft.showPantunCorner !== false && (
+            <div>
+              <label htmlFor="cms-featured-pantun" className="block text-xs font-semibold text-ocean mb-1">
+                Pantun Pilihan Khusus (Opsional, 4 baris)
+              </label>
+              <textarea
+                id="cms-featured-pantun"
+                rows={4}
+                maxLength={500}
+                value={draft.featuredPantun || ''}
+                onChange={(e) => setDraft({ ...draft, featuredPantun: e.target.value })}
+                placeholder={'Kosongkan untuk rotasi otomatis harian.\nContoh: satu baris per larik pantun (maks. 4 baris).'}
+                className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-editorial italic leading-relaxed focus:outline-none focus:border-bantan"
+              />
+            </div>
+          )}
+        </div>
       </form>
 
-      <div className="xl:col-span-5 rounded-xl bg-white border border-slate-200 p-5 space-y-3 xl:sticky xl:top-22">
+      <div className="xl:col-span-5 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 space-y-3 xl:sticky xl:top-22">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading font-bold text-sm text-ocean">Pratinjau Ringkas Hero</h3>
           <button
@@ -185,13 +221,13 @@ export const CmsHeroAndIdentityTab: React.FC<CmsHeroAndIdentityTabProps> = ({
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 text-xs pt-1">
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+          <div className="rounded-lg bg-[#F3F6FA] p-2.5">
             <div className="text-slate-500">Identitas Header</div>
             <div className="font-heading font-bold text-ocean truncate mt-0.5">
               {draft.schoolName}
             </div>
           </div>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+          <div className="rounded-lg bg-[#F3F6FA] p-2.5">
             <div className="text-slate-500">Statistik Berdiri</div>
             <div className="font-mono font-bold text-ocean tabular-nums mt-0.5">
               Sejak {draft.establishedYear}

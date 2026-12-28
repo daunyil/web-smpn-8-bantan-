@@ -15,7 +15,7 @@ export const CmsSpmbContactTab: React.FC<CmsSpmbContactTabProps> = ({
   return (
     <form
       onSubmit={onSaveSettings}
-      className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-6"
+      className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-6"
     >
       <div className="space-y-4">
         <div className="border-b border-slate-100 pb-3">
@@ -80,11 +80,12 @@ export const CmsSpmbContactTab: React.FC<CmsSpmbContactTabProps> = ({
           </div>
           <div>
             <label htmlFor="cms-kubuku-url" className="block text-xs font-semibold text-ocean mb-1">
-              Tautan Perpustakaan Digital Kubuku
+              Tautan Perpustakaan Digital (SIBI / E-Book)
             </label>
             <input
               id="cms-kubuku-url"
               type="url"
+              placeholder="https://buku.kemendikdasmen.go.id/katalog"
               value={draft.kubukuUrl}
               onChange={(e) => setDraft({ ...draft, kubukuUrl: e.target.value })}
               className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-bantan"
@@ -93,7 +94,7 @@ export const CmsSpmbContactTab: React.FC<CmsSpmbContactTabProps> = ({
         </div>
       </div>
 
-      <div className="pt-5 border-t border-slate-200 space-y-4">
+      <div className="pt-5 border-t border-ocean/[0.06] space-y-4">
         <h3 className="font-heading font-bold text-base text-ocean">
           Kontak Resmi &amp; Alamat Sekolah
         </h3>

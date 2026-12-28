@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowRight,
   BellRing,
   BookOpen,
+  CheckCircle2,
   ClipboardCheck,
   FileText,
   GraduationCap,
@@ -13,6 +15,7 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  Sparkles,
   UserCog,
   Users,
   Wallet,
@@ -52,7 +55,7 @@ import type {
   Teacher,
   ViolationType,
 } from '../../types';
-import { apiRequest } from '../../lib/api';
+import { apiRequest, ApiError } from '../../lib/api';
 import { formatRupiah } from '../../lib/schoolLogic';
 import type { AdminQuickSearchItem } from '../../lib/cmsStudio';
 import type { AuthUserSession } from './AdminAuthGate';
@@ -139,6 +142,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [cmsDirty, setCmsDirty] = useState(false);
   const [requestedCmsTab, setRequestedCmsTab] = useState<{ tab: CmsSubTab; seq: number } | null>(null);
   const [cmsPreviewSignal, setCmsPreviewSignal] = useState(0);
+  const [openTemplateSignal, setOpenTemplateSignal] = useState(0);
+  const [approvingMadingId, setApprovingMadingId] = useState<string | null>(null);
+  const [overviewFeedback, setOverviewFeedback] = useState<{ msg: string; isErr?: boolean } | null>(
+    null
+  );
   const [pendingNav, setPendingNav] = useState<(() => void) | null>(null);
 
   const fetchAdminData = useCallback(async () => {
@@ -218,92 +226,182 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     await onPublicDataChanged();
   };
 
+  const handleOpenTemplateShortcut = () => {
+    navigateWithGuard(() => {
+      setActiveTab('cms');
+      setRequestedCmsTab((prev) => ({ tab: 'pengumuman', seq: (prev?.seq || 0) + 1 }));
+      setOpenTemplateSignal((n) => n + 1);
+      setSidebarOpen(false);
+    }, false);
+  };
+
+  const handleQuickApproveMading = async (article: MadingArticle) => {
+    setApprovingMadingId(article.id);
+    setOverviewFeedback(null);
+    try {
+      await apiRequest(`/api/admin/mading/${article.id}/transition`, {
+        method: 'POST',
+        token: session.token,
+        body: { targetStatus: 'PUBLISHED' },
+      });
+      await handleRefreshAll();
+      setOverviewFeedback({
+        msg: `Artikel "${article.title}" berhasil disetujui dan langsung tayang di Mading OSIS.`,
+      });
+    } catch (err) {
+      setOverviewFeedback({
+        msg: err instanceof ApiError ? err.message : 'Gagal menyetujui artikel mading.',
+        isErr: true,
+      });
+    } finally {
+      setApprovingMadingId(null);
+    }
+  };
+
   const canAccess = (allowed: StaffRole[]) =>
     roles.includes('SUPER_ADMIN') || allowed.some((r) => roles.includes(r));
 
-  const allNavItems: {
+  type NavItem = {
     id: AdminTab;
     label: string;
     icon: React.ReactNode;
     visible: boolean;
     badge?: number;
-  }[] = [
+  };
+
+  const navGroupDefs: { label: string; items: NavItem[] }[] = [
     {
-      id: 'overview',
-      label: 'Ringkasan Eksekutif',
-      icon: <LayoutDashboard className="w-4 h-4" />,
-      visible: !isOsisOnly,
+      label: 'Utama',
+      items: [
+        {
+          id: 'overview',
+          label: 'Ringkasan Eksekutif',
+          icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
+          visible: !isOsisOnly,
+        },
+      ],
     },
     {
-      id: 'cms',
-      label: 'CMS & Tampilan',
-      icon: <Settings className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']),
+      label: 'Akademik & Kesiswaan',
+      items: [
+        {
+          id: 'siakad',
+          label: 'SIAKAD Siswa',
+          icon: <GraduationCap className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'ADMIN_GURU', 'GURU_BK', 'KEPALA_SEKOLAH']),
+        },
+        {
+          id: 'discipline',
+          label: 'Poin Pelanggaran',
+          icon: <ShieldAlert className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'GURU_BK', 'ADMIN_GURU', 'KEPALA_SEKOLAH']),
+        },
+        {
+          id: 'spmb',
+          label: 'Verifikasi SPMB',
+          icon: <ClipboardCheck className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']),
+          badge: data?.kpis.spmbPending,
+        },
+        {
+          id: 'complaints',
+          label: 'Pengaduan',
+          icon: <MessageSquareWarning className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'GURU_BK']),
+          badge: data?.kpis.complaintsOpen,
+        },
+        {
+          id: 'mading',
+          label: 'Mading OSIS & Gate',
+          icon: <FileText className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'OSIS']),
+          badge: data?.kpis.madingPending,
+        },
+      ],
     },
     {
-      id: 'spmb',
-      label: 'Verifikasi SPMB',
-      icon: <ClipboardCheck className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']),
-      badge: data?.kpis.spmbPending,
-    },
-    {
-      id: 'complaints',
-      label: 'Pengaduan',
-      icon: <MessageSquareWarning className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'GURU_BK']),
-      badge: data?.kpis.complaintsOpen,
-    },
-    {
-      id: 'teachers',
-      label: 'Direktori Guru & Staf',
-      icon: <Users className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']),
-    },
-    {
-      id: 'mading',
-      label: 'Mading OSIS & Gate',
-      icon: <FileText className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'OSIS']),
-      badge: data?.kpis.madingPending,
-    },
-    {
-      id: 'discipline',
-      label: 'Poin Pelanggaran',
-      icon: <ShieldAlert className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'GURU_BK', 'ADMIN_GURU', 'KEPALA_SEKOLAH']),
-    },
-    {
-      id: 'siakad',
-      label: 'SIAKAD Siswa',
-      icon: <GraduationCap className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'ADMIN_GURU', 'GURU_BK', 'KEPALA_SEKOLAH']),
-    },
-    {
-      id: 'finance',
-      label: 'Laporan Keuangan',
-      icon: <Wallet className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'BENDAHARA', 'KEPALA_SEKOLAH']),
-    },
-    {
-      id: 'push',
-      label: 'Notifikasi Push',
-      icon: <BellRing className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']),
-    },
-    {
-      id: 'users',
-      label: 'Pengguna & RBAC',
-      icon: <UserCog className="w-4 h-4" />,
-      visible: canAccess(['SUPER_ADMIN']),
+      label: 'Sekolah & Sistem',
+      items: [
+        {
+          id: 'cms',
+          label: 'CMS & Tampilan',
+          icon: <Settings className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']),
+        },
+        {
+          id: 'teachers',
+          label: 'Direktori Guru & Staf',
+          icon: <Users className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']),
+        },
+        {
+          id: 'finance',
+          label: 'Laporan Keuangan',
+          icon: <Wallet className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'BENDAHARA', 'KEPALA_SEKOLAH']),
+        },
+        {
+          id: 'push',
+          label: 'Notifikasi Push',
+          icon: <BellRing className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']),
+        },
+        {
+          id: 'users',
+          label: 'Pengguna & RBAC',
+          icon: <UserCog className="w-4 h-4 shrink-0" />,
+          visible: canAccess(['SUPER_ADMIN']),
+        },
+      ],
     },
   ];
-  const navItems = allNavItems.filter((item) => item.visible);
 
+  const navGroups = navGroupDefs
+    .map((group) => ({
+      label: group.label,
+      items: group.items.filter((item) => item.visible),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const navItems = navGroups.flatMap((g) => g.items);
   const activeNavLabel = navItems.find((i) => i.id === activeTab)?.label || 'Ringkasan';
 
+  const renderGroupedNav = () =>
+    navGroups.map((group, groupIdx) => (
+      <div key={group.label} className={groupIdx > 0 ? 'pt-3 mt-2 border-t border-white/[0.08]' : ''}>
+        <div className="px-3.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-blue-200/70">
+          {group.label}
+        </div>
+        <div className="space-y-0.5">
+          {group.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSelectTab(item.id)}
+              aria-current={activeTab === item.id ? 'page' : undefined}
+              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === item.id
+                  ? 'bg-white/15 text-white ring-1 ring-white/15 shadow-xs'
+                  : 'text-blue-100/85 hover:bg-white/[0.08] hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                {item.icon}
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.badge !== undefined && item.badge > 0 && (
+                <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-crimson/90 text-white tabular-nums">
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    ));
+
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#F3F6FA] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-64 bg-ocean text-white shrink-0 fixed inset-y-0 left-0 z-30 no-print">
         <div className="h-18 px-5 flex items-center gap-3 border-b border-white/10">
@@ -321,51 +419,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        <nav aria-label="Navigasi Dashboard Admin" className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleSelectTab(item.id)}
-              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === item.id
-                  ? 'bg-bantan text-white'
-                  : 'text-blue-100 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <span className="flex items-center gap-2.5 truncate">
-                {item.icon}
-                <span className="truncate">{item.label}</span>
-              </span>
-              {item.badge !== undefined && item.badge > 0 && (
-                <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-crimson text-white tabular-nums">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          ))}
+        <nav aria-label="Navigasi Dashboard Admin" className="flex-1 p-3 overflow-y-auto">
+          {renderGroupedNav()}
         </nav>
 
-        <div className="p-4 border-t border-white/10 space-y-2">
-          <div className="text-xs font-semibold text-white truncate">{session.user.displayName}</div>
-          <div className="text-[11px] text-blue-200 truncate">{session.user.roles.join(' · ')}</div>
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => navigateWithGuard(onBackHome, true)}
-              className="flex-1 px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
-            >
-              Lihat Web
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateWithGuard(onLogout, true)}
-              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-crimson/80 hover:bg-crimson text-xs font-semibold cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
-            </button>
+        <div className="p-4 border-t border-white/10 space-y-2.5">
+          <div>
+            <div className="text-xs font-semibold text-white truncate">{session.user.displayName}</div>
+            <div className="text-[11px] text-blue-200/80 truncate">{session.user.roles.join(' · ')}</div>
           </div>
+          <button
+            type="button"
+            onClick={() => navigateWithGuard(onLogout, true)}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-crimson/85 hover:bg-crimson text-xs font-semibold cursor-pointer transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Keluar</span>
+          </button>
         </div>
       </aside>
 
@@ -390,42 +460,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold ${
-                    activeTab === item.id ? 'bg-bantan text-white' : 'text-blue-100 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </span>
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-crimson text-white">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              ))}
+            <nav aria-label="Navigasi Dashboard Admin Mobile" className="flex-1 p-3 overflow-y-auto">
+              {renderGroupedNav()}
             </nav>
-            <div className="p-4 border-t border-white/10 flex gap-2">
+            <div className="p-4 border-t border-white/10 space-y-2.5">
+              <div>
+                <div className="text-xs font-semibold text-white truncate">{session.user.displayName}</div>
+                <div className="text-[11px] text-blue-200/80 truncate">{session.user.roles.join(' · ')}</div>
+              </div>
               <button
                 type="button"
-                onClick={onBackHome}
-                className="flex-1 py-2 rounded-lg bg-white/10 text-xs font-semibold"
+                onClick={() => navigateWithGuard(onLogout, true)}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-crimson/85 hover:bg-crimson text-xs font-semibold cursor-pointer"
               >
-                Lihat Web
-              </button>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="px-4 py-2 rounded-lg bg-crimson text-xs font-semibold"
-              >
-                Keluar
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar</span>
               </button>
             </div>
           </aside>
@@ -435,13 +484,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Contextual Header */}
-        <header className="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-20 h-14 bg-[#FAFBFD]/92 backdrop-blur-md shadow-sm shadow-ocean/[0.04] border-b border-ocean/[0.06] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Buka menu dashboard"
-              className="lg:hidden p-2 rounded-lg bg-slate-100 text-ocean cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg bg-[#E9EFF6] text-ocean cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -450,23 +499,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
               aria-label="Cari cepat dan pintasan admin (Ctrl+K)"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E9EFF6]/80 hover:bg-[#E9EFF6] text-slate-600 text-xs font-medium cursor-pointer transition-colors"
             >
               <Search className="w-3.5 h-3.5 text-slate-500" />
               <span className="hidden sm:inline">Cari cepat...</span>
-              <kbd className="hidden md:inline font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-500">
+              <kbd className="hidden md:inline font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FAFBFD] text-slate-500 ring-1 ring-ocean/[0.08]">
                 Ctrl+K
               </kbd>
             </button>
             <button
               type="button"
               onClick={() => navigateWithGuard(onBackHome, true)}
-              className="px-3 sm:px-3.5 py-2 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-semibold whitespace-nowrap cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors"
             >
               <span className="sm:hidden">Web</span>
               <span className="hidden sm:inline">Buka Portal Publik</span>
@@ -474,138 +523,254 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto space-y-5">
           {loading ? (
             <div className="py-16 text-center text-sm text-slate-500">
               Memuat ekosistem data SMPN 8 Bantan...
             </div>
           ) : error || !data ? (
-            <div className="rounded-xl bg-red-50 border border-red-200 p-6 text-sm text-crimson">
+            <div className="rounded-xl bg-red-50/80 ring-1 ring-crimson/15 p-5 text-sm text-crimson">
               {error || 'Data dashboard tidak tersedia.'}
             </div>
           ) : (
             <>
               {activeTab === 'overview' && (
-                <div className="space-y-6">
-                  {/* Real-Time KPI Cards */}
-                  <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div className="rounded-xl bg-white border border-slate-200 p-4">
-                      <div className="text-xs text-slate-500">Siswa Aktif</div>
-                      <div className="font-mono text-2xl font-bold text-ocean mt-1 tabular-nums">
-                        {data.kpis.studentsCount}
-                      </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {data.kpis.teachersCount} Guru & Staf
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-white border border-slate-200 p-4">
-                      <div className="text-xs text-slate-500">Kehadiran Terkini</div>
-                      <div className="font-mono text-2xl font-bold text-leaf mt-1 tabular-nums">
-                        {data.kpis.attendancePercent}%
-                      </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5 font-mono">
-                        {data.kpis.latestAttDate}
+                <div className="space-y-4">
+                  {/* Compact Inline Stat Strip */}
+                  <section
+                    aria-label="Ringkasan statistik utama"
+                    className="rounded-xl bg-[#FAFBFD] px-4 py-3 shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5"
+                  >
+                    <div className="min-w-[110px]">
+                      <div className="text-[11px] font-medium text-slate-500">Siswa Aktif</div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="font-mono text-lg font-bold text-ocean tabular-nums">
+                          {data.kpis.studentsCount}
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          {data.kpis.teachersCount} guru
+                        </span>
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white border border-slate-200 p-4">
-                      <div className="text-xs text-slate-500">Pendaftar SPMB</div>
-                      <div className="font-mono text-2xl font-bold text-bantan mt-1 tabular-nums">
-                        {data.kpis.spmbTotal}
-                      </div>
-                      <div className="text-[11px] text-amber-700 font-semibold mt-0.5">
-                        {data.kpis.spmbPending} Menunggu verifikasi
+                    <div className="min-w-[110px]">
+                      <div className="text-[11px] font-medium text-slate-500">Kehadiran</div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="font-mono text-lg font-bold text-leaf tabular-nums">
+                          {data.kpis.attendancePercent}%
+                        </span>
+                        <span className="text-[11px] text-slate-500 font-mono tabular-nums">
+                          {data.kpis.latestAttDate}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white border border-slate-200 p-4">
-                      <div className="text-xs text-slate-500">Gate Mading OSIS</div>
-                      <div
-                        className={`font-mono text-2xl font-bold mt-1 tabular-nums ${
-                          data.kpis.madingPending > 0 ? 'text-crimson' : 'text-leaf'
-                        }`}
-                      >
-                        {data.kpis.madingPending}
+                    <div className="min-w-[115px]">
+                      <div className="text-[11px] font-medium text-slate-500">Pendaftar SPMB</div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="font-mono text-lg font-bold text-bantan tabular-nums">
+                          {data.kpis.spmbTotal}
+                        </span>
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            data.kpis.spmbPending > 0 ? 'text-amber-700' : 'text-slate-500'
+                          }`}
+                        >
+                          {data.kpis.spmbPending} tunggu
+                        </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">Antrean kurasi guru</div>
                     </div>
 
-                    <div className="col-span-2 lg:col-span-1 rounded-xl bg-white border border-slate-200 p-4">
-                      <div className="text-xs text-slate-500">Saldo Kas Sekolah</div>
-                      <div className="font-mono text-lg font-bold text-ocean mt-1 tabular-nums">
-                        {formatRupiah(data.kpis.financeBalance)}
+                    <div className="min-w-[110px]">
+                      <div className="text-[11px] font-medium text-slate-500">Gate Mading</div>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span
+                          className={`font-mono text-lg font-bold tabular-nums ${
+                            data.kpis.madingPending > 0 ? 'text-crimson' : 'text-leaf'
+                          }`}
+                        >
+                          {data.kpis.madingPending}
+                        </span>
+                        <span
+                          className={`text-[11px] ${
+                            data.kpis.madingPending > 0
+                              ? 'text-crimson font-semibold'
+                              : 'text-slate-500'
+                          }`}
+                        >
+                          {data.kpis.madingPending > 0 ? 'antre kurasi' : 'bersih'}
+                        </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {data.kpis.pushSubscribers} Pelanggan Push
+                    </div>
+
+                    <div className="min-w-[150px]">
+                      <div className="text-[11px] font-medium text-slate-500">Saldo Kas Sekolah</div>
+                      <div className="flex items-baseline gap-2 mt-0.5">
+                        <span className="font-mono text-base font-bold text-ocean tabular-nums">
+                          {formatRupiah(data.kpis.financeBalance)}
+                        </span>
+                        <span className="text-[11px] text-slate-500 tabular-nums">
+                          {data.kpis.pushSubscribers} push
+                        </span>
                       </div>
                     </div>
                   </section>
 
                   {/* Quick Actions */}
-                  <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-3">
-                    <h2 className="font-heading font-bold text-sm text-ocean">Pintasan Cepat</h2>
-                    <div className="flex flex-wrap gap-2.5">
-                      {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']) && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('push')}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-bantan hover:bg-ocean text-white text-xs font-bold cursor-pointer"
-                        >
-                          <BellRing className="w-4 h-4" />
-                          <span>Kirim Notifikasi Push</span>
-                        </button>
-                      )}
-                      {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'OSIS']) && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('mading')}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ocean hover:bg-bantan text-white text-xs font-bold cursor-pointer"
-                        >
-                          <BookOpen className="w-4 h-4" />
-                          <span>Kurasi Mading OSIS ({data.kpis.madingPending})</span>
-                        </button>
-                      )}
-                      {canAccess(['SUPER_ADMIN', 'GURU_BK', 'ADMIN_GURU']) && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('discipline')}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer"
-                        >
-                          <ShieldAlert className="w-4 h-4" />
-                          <span>Catat Poin Siswa</span>
-                        </button>
-                      )}
-                      {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'GURU_BK']) && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('complaints')}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer"
-                        >
-                          <MessageSquareWarning className="w-4 h-4" />
-                          <span>Tindak Lanjuti Pengaduan ({data.kpis.complaintsOpen})</span>
-                        </button>
-                      )}
-                      {canAccess(['SUPER_ADMIN', 'BENDAHARA', 'KEPALA_SEKOLAH']) && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveTab('finance')}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer"
-                        >
-                          <Wallet className="w-4 h-4" />
-                          <span>Input Transaksi BOS</span>
-                        </button>
-                      )}
-                    </div>
+                  <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] px-4 py-3.5 flex flex-wrap items-center gap-2.5">
+                    <h2 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 mr-1">
+                      Pintasan Cepat
+                    </h2>
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']) && (
+                      <button
+                        type="button"
+                        onClick={handleOpenTemplateShortcut}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#E9EFF6] hover:bg-blue-100 text-ocean ring-1 ring-ocean/[0.08] text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-bantan" />
+                        <span>Template Surat</span>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']) && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('push')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-bantan hover:bg-ocean text-white text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <BellRing className="w-3.5 h-3.5" />
+                        <span>Kirim Push</span>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'OSIS']) && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('mading')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ocean hover:bg-bantan text-white text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Kurasi Mading ({data.kpis.madingPending})</span>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'GURU_BK', 'ADMIN_GURU']) && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('discipline')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" />
+                        <span>Catat Poin</span>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'GURU_BK']) && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('complaints')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <MessageSquareWarning className="w-3.5 h-3.5" />
+                        <span>Pengaduan ({data.kpis.complaintsOpen})</span>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'BENDAHARA', 'KEPALA_SEKOLAH']) && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('finance')}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <Wallet className="w-3.5 h-3.5" />
+                        <span>Transaksi BOS</span>
+                      </button>
+                    )}
                   </section>
 
-                  {/* Charts + Recent Audit Trail */}
-                  <section className="grid lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-7 rounded-xl bg-white border border-slate-200 p-5 space-y-3">
-                      <h2 className="font-heading font-bold text-base text-ocean">
+                  {overviewFeedback && (
+                    <div
+                      role="status"
+                      className={`rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 ${
+                        overviewFeedback.isErr
+                          ? 'bg-red-50 text-crimson ring-1 ring-crimson/20'
+                          : 'bg-emerald-50 text-leaf ring-1 ring-leaf/20'
+                      }`}
+                    >
+                      <span>{overviewFeedback.msg}</span>
+                      <button
+                        type="button"
+                        onClick={() => setOverviewFeedback(null)}
+                        aria-label="Tutup pesan"
+                        className="p-0.5 hover:opacity-75 cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Quick Review Mading OSIS 1-Klik */}
+                  {(() => {
+                    const canModerateMading = canAccess([
+                      'SUPER_ADMIN',
+                      'KEPALA_SEKOLAH',
+                      'ADMIN_GURU',
+                    ]);
+                    const pendingMading = data.mading.filter((m) => m.status === 'PENDING_REVIEW');
+                    const latestDraft = pendingMading[0];
+                    if (!canModerateMading || data.kpis.madingPending <= 0 || !latestDraft) {
+                      return null;
+                    }
+                    return (
+                      <section
+                        aria-label="Antrean Quick Review Mading OSIS"
+                        className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-amber-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-amber-800">
+                            <span>Antrean Mading OSIS ({data.kpis.madingPending} Menunggu)</span>
+                            <span className="text-slate-400">·</span>
+                            <span className="text-slate-600 font-semibold">
+                              {latestDraft.category} · {latestDraft.authorStudentName} (
+                              {latestDraft.authorClass})
+                            </span>
+                          </div>
+                          <h3 className="font-heading font-bold text-sm sm:text-base text-ocean truncate">
+                            {latestDraft.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                            {latestDraft.body}
+                          </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={approvingMadingId === latestDraft.id}
+                            onClick={() => handleQuickApproveMading(latestDraft)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-leaf hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>
+                              {approvingMadingId === latestDraft.id
+                                ? 'Menyetujui...'
+                                : 'Setujui & Tayang'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectTab('mading')}
+                            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-slate-300 hover:border-ocean text-ocean text-xs font-semibold whitespace-nowrap cursor-pointer"
+                          >
+                            <span>Tinjau Detail</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </section>
+                    );
+                  })()}
+
+                  {/* Charts + Recent Audit Trail — above the fold on 1280×720 */}
+                  <section className="grid lg:grid-cols-12 gap-4">
+                    <div className="lg:col-span-7 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-4 sm:p-5 space-y-2.5">
+                      <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
                         Realisasi Anggaran Sekolah ({data.financeSummary.fiscalYear})
                       </h2>
-                      <div className="h-64 w-full">
+                      <div className="h-56 sm:h-64 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={data.financeSummary.byQuarter}>
                             <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -622,13 +787,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 rounded-xl bg-white border border-slate-200 p-5 space-y-3">
-                      <h2 className="font-heading font-bold text-base text-ocean">
+                    <div className="lg:col-span-5 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-4 sm:p-5 space-y-2.5">
+                      <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
                         Aktivitas & Audit Log Terbaru
                       </h2>
-                      <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto text-xs">
+                      <div className="divide-y divide-ocean/[0.06] max-h-56 sm:max-h-64 overflow-y-auto text-xs pr-1">
                         {data.auditLogs.slice(0, 8).map((log) => (
-                          <div key={log.id} className="py-2.5 space-y-0.5">
+                          <div key={log.id} className="py-2 space-y-0.5">
                             <div className="font-semibold text-ocean">
                               {log.module} · {log.actorName}
                             </div>
@@ -659,6 +824,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   cmsRevisions={data.cmsRevisions || []}
                   requestedSubTab={requestedCmsTab}
                   previewSignal={cmsPreviewSignal}
+                  openTemplateSignal={openTemplateSignal}
                   onDirtyChange={setCmsDirty}
                   onRefresh={handleRefreshAll}
                 />
@@ -745,7 +911,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="max-w-md w-full rounded-2xl bg-white p-6 space-y-4 shadow-2xl"
+              className="max-w-md w-full rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] p-6 space-y-4 shadow-2xl"
             >
               <h3 className="font-heading font-bold text-base text-ocean">
                 Ada Perubahan CMS Belum Disimpan

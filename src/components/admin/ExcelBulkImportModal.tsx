@@ -262,10 +262,10 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl my-auto rounded-2xl bg-white shadow-2xl overflow-hidden animate-modal-in flex flex-col max-h-[90vh]"
+        className="w-full max-w-3xl my-auto rounded-2xl bg-[#FAFBFD] shadow-2xl ring-1 ring-ocean/[0.08] overflow-hidden animate-modal-in flex flex-col max-h-[85vh]"
       >
         {/* Header */}
-        <div className="px-5 sm:px-6 py-4 bg-ocean text-white flex items-center justify-between gap-4 shrink-0">
+        <div className="sticky top-0 z-10 px-5 sm:px-6 py-4 bg-ocean text-white flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-white/12 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5 text-gold" />
@@ -293,7 +293,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm text-crimson font-medium flex items-start gap-2.5"
+              className="rounded-xl bg-crimson/[0.08] px-4 py-3 text-xs sm:text-sm text-crimson font-medium flex items-start gap-2.5"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
@@ -302,7 +302,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
 
           {/* Step 1: Template & Mode */}
           <div className="grid md:grid-cols-12 gap-4 items-stretch">
-            <div className="md:col-span-7 rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3">
+            <div className="md:col-span-7 rounded-xl bg-[#F3F6FA] p-4 flex flex-col justify-between gap-3">
               <div className="space-y-1">
                 <div className="text-xs font-bold text-ocean">
                   1. Unduh Template Excel Resmi (.xlsx)
@@ -317,7 +317,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                   type="button"
                   onClick={handleDownloadTemplate}
                   disabled={downloadingTpl}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-ocean text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#FAFBFD] hover:bg-[#E9EFF6] border border-slate-300 text-ocean text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
                 >
                   {downloadingTpl ? (
                     <Loader2 className="w-4 h-4 animate-spin text-bantan" />
@@ -331,19 +331,19 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
               </div>
             </div>
 
-            <div className="md:col-span-5 rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
+            <div className="md:col-span-5 rounded-xl bg-[#F3F6FA] p-4 space-y-2.5">
               <div className="text-xs font-bold text-ocean">
                 2. Penanganan Data Ganda
               </div>
               {meta.supportsUpsertToggle ? (
                 <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-100">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#E9EFF6]">
                     <button
                       type="button"
                       onClick={() => handleModeChange('upsert')}
                       className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                         mode === 'upsert'
-                          ? 'bg-white text-ocean shadow-xs'
+                          ? 'bg-[#FAFBFD] text-ocean shadow-xs'
                           : 'text-slate-600 hover:text-ocean'
                       }`}
                     >
@@ -354,7 +354,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                       onClick={() => handleModeChange('insert_only')}
                       className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                         mode === 'insert_only'
-                          ? 'bg-white text-ocean shadow-xs'
+                          ? 'bg-[#FAFBFD] text-ocean shadow-xs'
                           : 'text-slate-600 hover:text-ocean'
                       }`}
                     >
@@ -370,7 +370,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
           </div>
 
           {/* Step 2: Upload Dropzone */}
-          <div className="rounded-xl border-2 border-dashed border-slate-300 hover:border-bantan bg-slate-50/50 p-5 transition-colors">
+          <div className="rounded-xl border-2 border-dashed border-slate-300 hover:border-bantan bg-[#F3F6FA]/70 p-4 sm:p-5 transition-colors">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-lg bg-bantan/10 text-bantan flex items-center justify-center shrink-0">
@@ -418,37 +418,65 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
           {/* Step 3: Dry-Run Preview & Validation Table */}
           {preview && (
             <div className="space-y-4">
-              {/* Summary Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                  <div className="text-[11px] text-slate-500">Total Baris</div>
-                  <div className="font-mono text-lg font-bold text-ocean tabular-nums">
+              {/* Compact Summary Strip — only emphasize statuses with count > 0 */}
+              <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F3F6FA] px-3.5 py-2.5">
+                <div className="inline-flex items-baseline gap-1.5 pr-3 border-r border-ocean/10">
+                  <span className="text-[11px] font-medium text-slate-500">Total</span>
+                  <span className="font-mono text-sm font-bold text-ocean tabular-nums">
                     {preview.summary.totalRows}
-                  </div>
+                  </span>
                 </div>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
-                  <div className="text-[11px] text-emerald-800">Data Baru</div>
-                  <div className="font-mono text-lg font-bold text-leaf tabular-nums">
+                <div
+                  className={`inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs ${
+                    preview.summary.insertCount > 0
+                      ? 'bg-emerald-500/10 text-emerald-800 font-semibold'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <span className="text-[11px]">Baru</span>
+                  <span
+                    className={`font-mono font-bold tabular-nums ${
+                      preview.summary.insertCount > 0 ? 'text-leaf' : 'text-slate-400'
+                    }`}
+                  >
                     {preview.summary.insertCount}
-                  </div>
+                  </span>
                 </div>
-                <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3">
-                  <div className="text-[11px] text-bantan">Diperbarui</div>
-                  <div className="font-mono text-lg font-bold text-bantan tabular-nums">
+                <div
+                  className={`inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs ${
+                    preview.summary.updateCount > 0
+                      ? 'bg-bantan/10 text-bantan font-semibold'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <span className="text-[11px]">Diperbarui</span>
+                  <span className="font-mono font-bold tabular-nums">
                     {preview.summary.updateCount}
-                  </div>
+                  </span>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3">
-                  <div className="text-[11px] text-slate-500">Dilewati</div>
-                  <div className="font-mono text-lg font-bold text-slate-600 tabular-nums">
+                <div
+                  className={`inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs ${
+                    preview.summary.skipCount > 0
+                      ? 'bg-slate-200/70 text-slate-700 font-semibold'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <span className="text-[11px]">Dilewati</span>
+                  <span className="font-mono font-bold tabular-nums">
                     {preview.summary.skipCount}
-                  </div>
+                  </span>
                 </div>
-                <div className="rounded-lg border border-red-200 bg-red-50/60 p-3 col-span-2 sm:col-span-1">
-                  <div className="text-[11px] text-crimson">Perlu Perbaikan</div>
-                  <div className="font-mono text-lg font-bold text-crimson tabular-nums">
+                <div
+                  className={`inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-md text-xs ${
+                    preview.summary.errorCount > 0
+                      ? 'bg-crimson/10 text-crimson font-semibold'
+                      : 'text-slate-400'
+                  }`}
+                >
+                  <span className="text-[11px]">Perlu Perbaikan</span>
+                  <span className="font-mono font-bold tabular-nums">
                     {preview.summary.errorCount}
-                  </div>
+                  </span>
                 </div>
               </div>
 
@@ -458,7 +486,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                   Pratinjau Hasil Validasi ({visibleRows.length} baris ditampilkan
                   {preview.truncated ? ' · maks. 200 baris pertama' : ''})
                 </div>
-                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100">
+                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#E9EFF6]">
                   {(
                     [
                       ['ALL', 'Semua'],
@@ -472,7 +500,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                       onClick={() => setStatusFilter(val)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                         statusFilter === val
-                          ? 'bg-white text-ocean shadow-xs'
+                          ? 'bg-[#FAFBFD] text-ocean shadow-xs'
                           : 'text-slate-600 hover:text-ocean'
                       }`}
                     >
@@ -482,10 +510,10 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 overflow-hidden">
-                <div className="max-h-64 overflow-y-auto overflow-x-auto">
+              <div className="rounded-xl ring-1 ring-ocean/[0.06] bg-[#FAFBFD] overflow-hidden">
+                <div className="max-h-60 overflow-y-auto overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <thead className="sticky top-0 bg-[#E9EFF6] text-slate-600">
                       <tr>
                         <th className="py-2 px-3 w-16">Baris</th>
                         <th className="py-2 px-3 w-28">Status</th>
@@ -493,7 +521,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
                         <th className="py-2 px-3">Keterangan Validasi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-ocean/[0.06]">
                       {visibleRows.length === 0 ? (
                         <tr>
                           <td colSpan={4} className="py-6 text-center text-slate-500">
@@ -553,7 +581,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="sticky bottom-0 z-10 px-5 sm:px-6 py-3.5 bg-[#F3F6FA] border-t border-ocean/[0.06] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-slate-500">
             {preview ? (
               preview.summary.validCount > 0 ? (
@@ -582,7 +610,7 @@ export const ExcelBulkImportModal: React.FC<ExcelBulkImportModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={commitLoading}
-              className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-slate-300 bg-[#FAFBFD] hover:bg-[#E9EFF6] text-slate-700 text-xs font-bold whitespace-nowrap cursor-pointer"
             >
               Batal
             </button>

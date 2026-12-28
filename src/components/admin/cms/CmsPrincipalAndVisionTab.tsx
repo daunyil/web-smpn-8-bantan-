@@ -41,7 +41,7 @@ export const CmsPrincipalAndVisionTab: React.FC<CmsPrincipalAndVisionTabProps> =
   return (
     <div className="space-y-6">
       <div className="grid xl:grid-cols-12 gap-6 items-start">
-        <div className="xl:col-span-8 rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div className="xl:col-span-8 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5">
           <div className="border-b border-slate-100 pb-3">
             <h3 className="font-heading font-bold text-base text-ocean">
               Sambutan &amp; Profil Kepala Sekolah
@@ -115,7 +115,7 @@ export const CmsPrincipalAndVisionTab: React.FC<CmsPrincipalAndVisionTabProps> =
           </div>
         </div>
 
-        <div className="xl:col-span-4 rounded-xl bg-white border border-slate-200 p-5 space-y-3 xl:sticky xl:top-22">
+        <div className="xl:col-span-4 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 space-y-3 xl:sticky xl:top-22">
           <div className="text-xs font-bold text-ocean">Pratinjau Kartu Potret</div>
           <div className="relative rounded-xl overflow-hidden aspect-[4/5] bg-slate-100 border border-slate-200">
             <img
@@ -133,7 +133,7 @@ export const CmsPrincipalAndVisionTab: React.FC<CmsPrincipalAndVisionTabProps> =
       </div>
 
       {/* Visi & Misi */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h3 className="font-heading font-bold text-base text-ocean">
@@ -170,7 +170,7 @@ export const CmsPrincipalAndVisionTab: React.FC<CmsPrincipalAndVisionTabProps> =
           {draft.missions.map((m, idx) => (
             <div
               key={idx}
-              className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+              className="rounded-lg bg-[#F3F6FA] p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-bold text-bantan tabular-nums">

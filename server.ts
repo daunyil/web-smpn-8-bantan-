@@ -775,6 +775,14 @@ async function startServer() {
         patch.sectionOrder !== undefined ? patch.sectionOrder : db.settings.sectionOrder
       ),
       missions: sanitizedMissions.length > 0 ? sanitizedMissions : db.settings.missions,
+      showPantunCorner:
+        typeof patch.showPantunCorner === 'boolean'
+          ? patch.showPantunCorner
+          : db.settings.showPantunCorner !== false,
+      featuredPantun:
+        patch.featuredPantun !== undefined
+          ? String(patch.featuredPantun).slice(0, 500)
+          : db.settings.featuredPantun || '',
     };
 
     const diff = diffSiteSettings(previousSnapshot, nextSettings);

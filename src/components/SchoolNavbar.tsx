@@ -66,6 +66,16 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, [activeView]);
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   // Close dropdown on outside click or Escape
   useEffect(() => {
     if (!servicesOpen) return;
@@ -98,13 +108,6 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
     )}`;
     return [
       {
-        id: 'portal-wali',
-        label: 'Portal Wali Murid',
-        description: 'Cek nilai rapor, kehadiran, jadwal & poin anak',
-        active: activeView === 'cek-siswa',
-        onSelect: () => handleNav('cek-siswa'),
-      },
-      {
         id: 'spmb',
         label: `SPMB Online ${settings.spmbAcademicYear}`,
         description: 'Pendaftaran peserta didik baru (standar Dapodik)',
@@ -129,9 +132,9 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
         },
       },
       {
-        id: 'kubuku',
-        label: 'Perpustakaan Digital Kubuku',
-        description: 'Baca e-book pelajaran & literasi resmi sekolah',
+        id: 'sibi',
+        label: 'Buku Digital (SIBI)',
+        description: 'Akses buku teks resmi & literasi SIBI Kemendikdasmen',
         externalHref: settings.kubukuUrl,
       },
       {
@@ -143,26 +146,32 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
     ];
   }, [settings, activeView, onOpenAnnouncements]);
 
+  const navFocus = isOverlayHero
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ocean'
+    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFBFD]';
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-[background-color,color,border-color,box-shadow] duration-200 no-print ${
+      className={`fixed top-0 inset-x-0 z-50 transition-[background-color,color,box-shadow] duration-200 no-print ${
         isOverlayHero
           ? 'bg-transparent text-white'
-          : 'bg-white text-ocean border-b border-slate-200/80 shadow-xs'
+          : 'bg-[#FAFBFD]/92 backdrop-blur-md text-ocean shadow-sm shadow-ocean/[0.05]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-18 sm:h-20 flex items-center justify-between gap-8">
+        <div className="h-14 sm:h-16 flex items-center justify-between gap-6">
           {/* Zone 1: Single-line Brand Wordmark + Official School Logo */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="group flex items-center gap-3 shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold rounded-lg cursor-pointer"
+            className={`group flex items-center gap-2.5 shrink-0 text-left rounded-lg cursor-pointer ${navFocus}`}
           >
-            <span className="w-10 h-10 rounded-xl bg-white p-1 shadow-xs flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+            <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg bg-white p-1 shadow-xs flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
               <img
                 src="/assets/aistudio/image_1eeadee5.png"
                 alt="Logo Resmi SMPN 8 Bantan"
+                loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
@@ -183,8 +192,9 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
           >
             <button
               type="button"
+              aria-current={activeView === 'home' && !inTeachersSection ? 'page' : undefined}
               onClick={() => handleNav('home')}
-              className={`whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${
+              className={`whitespace-nowrap shrink-0 rounded-sm transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${navFocus} ${
                 activeView === 'home' && !inTeachersSection
                   ? isOverlayHero
                     ? 'border-gold text-gold'
@@ -197,7 +207,7 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
             <button
               type="button"
               onClick={() => handleNav('home', 'guru')}
-              className={`whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${
+              className={`whitespace-nowrap shrink-0 rounded-sm transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${navFocus} ${
                 activeView === 'home' && inTeachersSection
                   ? 'border-bantan text-bantan'
                   : 'border-transparent hover:text-gold'
@@ -207,8 +217,9 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
             </button>
             <button
               type="button"
+              aria-current={activeView === 'keuangan' ? 'page' : undefined}
               onClick={() => handleNav('keuangan')}
-              className={`whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${
+              className={`whitespace-nowrap shrink-0 rounded-sm transition-colors duration-150 cursor-pointer pb-0.5 border-b-2 ${navFocus} ${
                 activeView === 'keuangan'
                   ? 'border-bantan text-bantan'
                   : 'border-transparent hover:text-gold'
@@ -222,8 +233,9 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
+              aria-current={activeView === 'cek-siswa' ? 'page' : undefined}
               onClick={() => handleNav('cek-siswa')}
-              className={`hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-heading font-bold text-xs sm:text-sm whitespace-nowrap shrink-0 transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98] cursor-pointer ${
+              className={`hidden sm:inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg font-heading font-bold text-sm whitespace-nowrap shrink-0 transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98] cursor-pointer ${navFocus} ${
                 activeView === 'cek-siswa'
                   ? 'bg-bantan text-white'
                   : 'bg-gold hover:bg-yellow-400 text-ocean shadow-xs'
@@ -239,14 +251,14 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                 aria-haspopup="menu"
                 aria-expanded={servicesOpen}
                 onClick={() => setServicesOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${navFocus} ${
                   isOverlayHero
                     ? servicesOpen || isServiceViewActive
                       ? 'bg-white/20 border-gold text-gold'
                       : 'bg-white/10 hover:bg-white/20 border-white/25 text-white'
                     : servicesOpen || isServiceViewActive
                       ? 'bg-blue-50 border-bantan text-bantan'
-                      : 'bg-white hover:bg-slate-50 border-slate-300 text-ocean'
+                      : 'bg-[#FAFBFD] hover:bg-[#F3F6FA] border-slate-300 text-ocean'
                 }`}
               >
                 <span>Layanan</span>
@@ -261,7 +273,7 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                 <div
                   role="menu"
                   aria-label="Daftar Layanan Cepat Sekolah"
-                  className="absolute right-0 top-full mt-3 w-80 rounded-xl bg-white text-ocean border border-slate-200 shadow-2xl ring-1 ring-ocean/5 py-2 z-50"
+                  className="absolute right-0 top-full mt-3 w-80 rounded-xl bg-[#FAFBFD] text-ocean shadow-2xl shadow-ocean/15 ring-1 ring-ocean/[0.08] py-2 z-50"
                 >
                   {serviceItems.map((item) =>
                     item.externalHref ? (
@@ -272,13 +284,13 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setServicesOpen(false)}
-                        className="flex items-start justify-between gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors"
+                        className="flex items-start justify-between gap-3 px-4 py-2.5 hover:bg-[#E9EFF6]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bantan transition-colors"
                       >
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-ocean leading-snug">
                             {item.label}
                           </div>
-                          <div className="text-xs text-slate-500 font-normal mt-0.5 leading-snug">
+                          <div className="text-xs text-slate-600 font-normal mt-0.5 leading-snug">
                             {item.description}
                           </div>
                         </div>
@@ -289,9 +301,10 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                         key={item.id}
                         type="button"
                         role="menuitem"
+                        aria-current={item.active ? 'page' : undefined}
                         onClick={item.onSelect}
-                        className={`w-full text-left px-4 py-2.5 transition-colors cursor-pointer ${
-                          item.active ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                        className={`w-full text-left px-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bantan transition-colors cursor-pointer ${
+                          item.active ? 'bg-[#E9EFF6]' : 'hover:bg-[#E9EFF6]/70'
                         }`}
                       >
                         <div
@@ -301,21 +314,22 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                         >
                           {item.label}
                         </div>
-                        <div className="text-xs text-slate-500 font-normal mt-0.5 leading-snug">
+                        <div className="text-xs text-slate-600 font-normal mt-0.5 leading-snug">
                           {item.description}
                         </div>
                       </button>
                     )
                   )}
 
-                  {/* Internal Portal Section: Dashboard Admin & Redaksi OSIS */}
-                  <div className="my-1.5 border-t border-slate-200" />
+                  {/* Internal Portal Section: Dashboard Admin & OSIS */}
+                  <div className="my-1.5 border-t border-ocean/[0.08]" />
                   <button
                     type="button"
                     role="menuitem"
+                    aria-current={activeView === 'admin' ? 'page' : undefined}
                     onClick={() => handleNav('admin')}
-                    className={`w-full text-left px-4 py-2.5 transition-colors cursor-pointer ${
-                      activeView === 'admin' ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                    className={`w-full text-left px-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bantan transition-colors cursor-pointer ${
+                      activeView === 'admin' ? 'bg-[#E9EFF6]' : 'hover:bg-[#E9EFF6]/70'
                     }`}
                   >
                     <div
@@ -323,9 +337,9 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                         activeView === 'admin' ? 'text-bantan' : 'text-ocean'
                       }`}
                     >
-                      Dashboard Admin & Redaksi OSIS
+                      Dashboard Admin & OSIS
                     </div>
-                    <div className="text-xs text-slate-500 font-normal mt-0.5 leading-snug">
+                    <div className="text-xs text-slate-600 font-normal mt-0.5 leading-snug">
                       Login Operator, Guru, Bendahara, BK & Pengurus OSIS
                     </div>
                   </button>
@@ -338,10 +352,10 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={mobileOpen}
-              className={`lg:hidden p-2.5 rounded-lg transition-colors duration-150 cursor-pointer ${
+              className={`lg:hidden p-2.5 rounded-lg transition-colors duration-150 cursor-pointer ${navFocus} ${
                 isOverlayHero
                   ? 'bg-white/15 hover:bg-white/25 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-ocean'
+                  : 'bg-[#E9EFF6] hover:bg-[#dce5f0] text-ocean'
               }`}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -354,7 +368,7 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
       {activeView === 'home' && scrolled && (
         <div
           aria-hidden="true"
-          className="absolute bottom-0 inset-x-0 h-[2px] bg-slate-200/50 overflow-hidden pointer-events-none"
+          className="absolute bottom-0 inset-x-0 h-[2px] bg-ocean/[0.08] overflow-hidden pointer-events-none"
         >
           <div
             className="h-full bg-gold origin-left transition-transform duration-100 ease-out"
@@ -367,31 +381,39 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
       {mobileOpen && (
         <nav
           aria-label="Navigasi Seluler"
-          className="lg:hidden bg-white text-ocean border-t border-slate-200 shadow-2xl px-4 py-4 space-y-1 max-h-[82vh] overflow-y-auto"
+          className="lg:hidden bg-[#FAFBFD] text-ocean shadow-2xl shadow-ocean/15 ring-1 ring-ocean/[0.06] px-4 py-4 space-y-1 max-h-[82vh] overflow-y-auto"
         >
           <button
             type="button"
+            aria-current={activeView === 'home' && !inTeachersSection ? 'page' : undefined}
             onClick={() => handleNav('home')}
-            className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-100 cursor-pointer"
+            className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer ${
+              activeView === 'home' && !inTeachersSection ? 'bg-[#E9EFF6] text-bantan' : 'hover:bg-[#E9EFF6]/70'
+            }`}
           >
             Beranda
           </button>
           <button
             type="button"
             onClick={() => handleNav('home', 'guru')}
-            className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-100 cursor-pointer"
+            className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer ${
+              activeView === 'home' && inTeachersSection ? 'bg-[#E9EFF6] text-bantan' : 'hover:bg-[#E9EFF6]/70'
+            }`}
           >
-            Profil Guru & Staf
+            Profil Guru
           </button>
           <button
             type="button"
+            aria-current={activeView === 'keuangan' ? 'page' : undefined}
             onClick={() => handleNav('keuangan')}
-            className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-100 cursor-pointer"
+            className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer ${
+              activeView === 'keuangan' ? 'bg-[#E9EFF6] text-bantan' : 'hover:bg-[#E9EFF6]/70'
+            }`}
           >
             Transparansi Keuangan
           </button>
 
-          <div className="pt-3 mt-2 border-t border-slate-200 space-y-1">
+          <div className="pt-3 mt-2 border-t border-ocean/[0.08] space-y-1">
             <div className="px-3.5 pb-1 text-xs font-bold text-slate-500">
               Layanan Sekolah
             </div>
@@ -403,7 +425,7 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-100"
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#E9EFF6]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan"
                 >
                   <span>{item.label}</span>
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -412,9 +434,10 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={item.active ? 'page' : undefined}
                   onClick={item.onSelect}
-                  className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer ${
-                    item.active ? 'bg-blue-50 text-bantan' : 'hover:bg-slate-100'
+                  className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer ${
+                    item.active ? 'bg-[#E9EFF6] text-bantan' : 'hover:bg-[#E9EFF6]/70'
                   }`}
                 >
                   {item.label}
@@ -423,27 +446,29 @@ export const SchoolNavbar: React.FC<SchoolNavbarProps> = ({
             )}
           </div>
 
-          <div className="pt-3 mt-2 border-t border-slate-200 space-y-1">
+          <div className="pt-3 mt-2 border-t border-ocean/[0.08] space-y-1">
             <div className="px-3.5 pb-1 text-xs font-bold text-slate-500">
               Portal Internal
             </div>
             <button
               type="button"
+              aria-current={activeView === 'admin' ? 'page' : undefined}
               onClick={() => handleNav('admin')}
-              className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer ${
-                activeView === 'admin' ? 'bg-blue-50 text-bantan' : 'hover:bg-slate-100'
+              className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer ${
+                activeView === 'admin' ? 'bg-[#E9EFF6] text-bantan' : 'hover:bg-[#E9EFF6]/70'
               }`}
             >
-              Dashboard Admin & Redaksi OSIS
+              Dashboard Admin & OSIS
             </button>
           </div>
 
           <button
             type="button"
+            aria-current={activeView === 'cek-siswa' ? 'page' : undefined}
             onClick={() => handleNav('cek-siswa')}
-            className="w-full mt-3 px-4 py-3 rounded-lg bg-gold text-ocean text-center font-heading font-bold text-sm cursor-pointer"
+            className="w-full mt-3 px-4 py-3 rounded-lg bg-gold hover:bg-yellow-400 text-ocean text-center font-heading font-bold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bantan cursor-pointer"
           >
-            Portal Wali Murid (Cek Nilai Anak)
+            Portal Wali Murid
           </button>
         </nav>
       )}

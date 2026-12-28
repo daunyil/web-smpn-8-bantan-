@@ -32,6 +32,7 @@ interface AdminCmsAndDirectoryProps {
   cmsRevisions?: CmsRevision[];
   requestedSubTab?: { tab: CmsSubTab; seq: number } | null;
   previewSignal?: number;
+  openTemplateSignal?: number;
   onDirtyChange?: (dirty: boolean) => void;
   onRefresh: () => Promise<void>;
 }
@@ -63,6 +64,7 @@ export const AdminCmsAndDirectory: React.FC<AdminCmsAndDirectoryProps> = ({
   cmsRevisions = [],
   requestedSubTab,
   previewSignal,
+  openTemplateSignal,
   onDirtyChange,
   onRefresh,
 }) => {
@@ -96,6 +98,7 @@ export const AdminCmsAndDirectory: React.FC<AdminCmsAndDirectoryProps> = ({
       cmsRevisions={cmsRevisions}
       requestedSubTab={requestedSubTab}
       previewSignal={previewSignal}
+      openTemplateSignal={openTemplateSignal}
       onDirtyChange={onDirtyChange}
       onRefresh={onRefresh}
     />

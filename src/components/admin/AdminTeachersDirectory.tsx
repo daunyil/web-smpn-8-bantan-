@@ -20,6 +20,7 @@ import {
 } from '../../lib/cmsStudio';
 import { ExcelBulkImportModal } from './ExcelBulkImportModal';
 import { ImageMediaPicker } from './cms/ImageMediaPicker';
+import { compressImageFile, formatBytesCompact } from '../../lib/imageCompressor';
 
 function getTeacherInitials(name: string): string {
   const clean = name.replace(/,.*$/, '').replace(/\b(M|S|H|Drs|Hj)\./g, '').trim();
@@ -29,28 +30,37 @@ function getTeacherInitials(name: string): string {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-function readValidatedImageFile(
+async function readValidatedImageFile(
   file: File | null,
-  onSuccess: (dataUrl: string) => void,
+  onSuccess: (dataUrl: string, note?: string) => void,
   onError: (msg: string) => void
 ) {
   if (!file) return;
-  if (!ALLOWED_CMS_IMAGE_MIMES.includes(file.type.toLowerCase())) {
+  const rawMime = file.type.toLowerCase();
+  const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+  if (!ALLOWED_CMS_IMAGE_MIMES.includes(mime)) {
     onError('Format foto harus JPG, PNG, atau WebP.');
     return;
   }
-  if (file.size > MAX_CMS_IMAGE_BYTES) {
-    onError('Ukuran file foto melebihi batas maksimal 2 MB.');
+  const processed = await compressImageFile(file, { maxWidth: 1280, quality: 0.82 });
+  if (processed.size > MAX_CMS_IMAGE_BYTES) {
+    onError(
+      `Ukuran file foto masih ${formatBytesCompact(processed.size)} (maks. 2 MB).`
+    );
     return;
   }
+  const note =
+    processed !== file && processed.size < file.size
+      ? `Foto dikompres otomatis: ${formatBytesCompact(file.size)} → ${formatBytesCompact(processed.size)}.`
+      : undefined;
   const reader = new FileReader();
   reader.onload = () => {
     if (typeof reader.result === 'string') {
-      onSuccess(reader.result);
+      onSuccess(reader.result, note);
       onError('');
     }
   };
-  reader.readAsDataURL(file);
+  reader.readAsDataURL(processed);
 }
 
 interface AdminTeachersDirectoryProps {
@@ -237,7 +247,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 lg:space-y-4">
       {(statusMsg || errorMsg) && (
         <div
           role={errorMsg ? 'alert' : 'status'}
@@ -263,7 +273,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
       )}
 
       {/* Banner Foto Bersama Majelis Guru */}
-      <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-4 sm:p-5 lg:p-4 space-y-4 lg:space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
             <div className="w-full sm:w-44 aspect-[21/9] rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
@@ -301,7 +311,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
         </div>
 
         {showGroupBannerEditor && (
-          <div className="pt-4 border-t border-slate-200 space-y-4">
+          <div className="pt-4 border-t border-ocean/[0.06] space-y-4">
             <div>
               <label
                 htmlFor="majelis-guru-caption"
@@ -356,7 +366,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
       </div>
 
       {/* Toolbar */}
-      <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-4 sm:p-5 lg:p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 lg:gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative flex-1 min-w-[200px] max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -405,7 +415,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
       {showAddTeacher && (
         <form
           onSubmit={handleAddTeacher}
-          className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4"
+          className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 lg:p-4 xl:p-5 space-y-4"
         >
           <h2 className="font-heading font-bold text-base text-ocean">
             Tambah Profil Guru / Tenaga Kependidikan
@@ -465,7 +475,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
               className="px-3.5 py-2 rounded-lg border border-slate-300 text-sm"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 border border-slate-200 p-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#F3F6FA] p-3">
             {tPhoto ? (
               <img
                 src={tPhoto}
@@ -474,7 +484,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                 className="w-11 h-11 rounded-lg object-cover object-top border border-slate-200 shrink-0"
               />
             ) : (
-              <div className="w-11 h-11 rounded-lg bg-white border border-slate-200 text-ocean font-heading font-bold text-xs flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] text-ocean font-heading font-bold text-xs flex items-center justify-center shrink-0">
                 {getTeacherInitials(tName || 'GR')}
               </div>
             )}
@@ -493,9 +503,12 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                   accept="image/jpeg,image/png,image/webp"
                   className="sr-only"
                   onChange={(e) => {
-                    readValidatedImageFile(
+                    void readValidatedImageFile(
                       e.target.files?.[0] || null,
-                      (url) => setTPhoto(url),
+                      (url, note) => {
+                        setTPhoto(url);
+                        if (note) notify(note);
+                      },
                       (msg) => msg && notify(msg, true)
                     );
                     e.target.value = '';
@@ -535,8 +548,8 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
       )}
 
       {/* Table */}
-      <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+        <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06] flex items-center justify-between">
           <h3 className="font-heading font-bold text-sm sm:text-base text-ocean">
             Daftar Guru &amp; Staf ({filteredTeachers.length} dari {teachers.length})
           </h3>
@@ -544,16 +557,16 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                <th className="py-2.5 px-4 w-10">No</th>
-                <th className="py-2.5 px-4">Nama &amp; Gelar</th>
-                <th className="py-2.5 px-4">Jabatan &amp; Mapel</th>
-                <th className="py-2.5 px-4">NIP</th>
-                <th className="py-2.5 px-4">Privasi NIP</th>
-                <th className="py-2.5 px-4 text-right">Aksi</th>
+              <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
+                <th className="py-2.5 px-4 lg:px-3 w-10">No</th>
+                <th className="py-2.5 px-4 lg:px-3">Nama &amp; Gelar</th>
+                <th className="py-2.5 px-4 lg:px-3">Jabatan &amp; Mapel</th>
+                <th className="py-2.5 px-4 lg:px-3">NIP</th>
+                <th className="py-2.5 px-4 lg:px-3">Privasi NIP</th>
+                <th className="py-2.5 px-4 lg:px-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-ocean/[0.06]">
               {filteredTeachers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
@@ -562,11 +575,11 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                 </tr>
               ) : (
                 filteredTeachers.map((t, index) => (
-                  <tr key={t.id} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                  <tr key={t.id} className="hover:bg-[#F3F6FA]/80">
+                    <td className="py-2.5 px-4 lg:px-3 font-mono text-xs text-slate-500 tabular-nums">
                       {index + 1}
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-4 lg:px-3">
                       <div className="flex items-center gap-3">
                         {t.photo ? (
                           <img
@@ -588,14 +601,14 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                         </div>
                       </div>
                     </td>
-                    <td className="py-2.5 px-4 text-slate-700">
+                    <td className="py-2.5 px-4 lg:px-3 text-slate-700">
                       <div>{t.role}</div>
                       {t.subject && <div className="text-[11px] text-slate-500">{t.subject}</div>}
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-xs text-slate-600 tabular-nums">
+                    <td className="py-2.5 px-4 lg:px-3 font-mono text-xs text-slate-600 tabular-nums">
                       {t.nip || '-'}
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td className="py-2.5 px-4 lg:px-3">
                       <button
                         type="button"
                         onClick={() => handleToggleTeacherNip(t)}
@@ -606,7 +619,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                         {t.showNipPublic ? 'Tampil Publik' : 'Privat Internal'}
                       </button>
                     </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-2.5 px-4 lg:px-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -667,9 +680,9 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
             <form
               onSubmit={handleSaveEditTeacher}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 space-y-4 shadow-2xl"
+              className="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] p-6 lg:p-5 space-y-4 shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center justify-between border-b border-ocean/[0.06] pb-3">
                 <h3 className="font-heading font-bold text-base text-ocean">
                   Edit Profil Guru / Staf
                 </h3>
@@ -791,7 +804,7 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50 border border-slate-200 p-3">
+              <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#F3F6FA] p-3">
                 {editingTeacher.photo ? (
                   <img
                     src={editingTeacher.photo}
@@ -800,13 +813,13 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                     className="w-11 h-11 rounded-lg object-cover object-top border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-lg bg-white border border-slate-200 text-ocean font-heading font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] text-ocean font-heading font-bold text-xs flex items-center justify-center shrink-0">
                     {getTeacherInitials(editingTeacher.name)}
                   </div>
                 )}
                 <div className="flex-1 min-w-[160px]">
                   <div className="text-xs font-semibold text-ocean">Foto Profil (Opsional)</div>
-                  <div className="text-[11px] text-slate-500">JPG/PNG/WebP maks. 2 MB</div>
+                  <div className="text-[11px] text-slate-500">JPG/PNG/WebP (Auto-kompres)</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-bantan text-bantan hover:bg-blue-50 text-xs font-semibold cursor-pointer">
@@ -817,10 +830,12 @@ export const AdminTeachersDirectory: React.FC<AdminTeachersDirectoryProps> = ({
                       accept="image/jpeg,image/png,image/webp"
                       className="sr-only"
                       onChange={(e) => {
-                        readValidatedImageFile(
+                        void readValidatedImageFile(
                           e.target.files?.[0] || null,
-                          (url) =>
-                            setEditingTeacher((prev) => (prev ? { ...prev, photo: url } : null)),
+                          (url, note) => {
+                            setEditingTeacher((prev) => (prev ? { ...prev, photo: url } : null));
+                            if (note) notify(note);
+                          },
                           (msg) => msg && notify(msg, true)
                         );
                         e.target.value = '';

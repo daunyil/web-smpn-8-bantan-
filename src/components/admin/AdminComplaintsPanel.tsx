@@ -201,9 +201,9 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
   const waHref = selectedTicket ? buildSafeWhatsAppHref(selectedTicket.reporterContact) : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       {/* Header & Filter Bar */}
-      <section className="rounded-xl bg-white border border-slate-200 p-5 space-y-4">
+      <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-4 lg:space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="font-heading font-bold text-lg text-ocean flex items-center gap-2">
@@ -229,7 +229,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
           <div
             role="tablist"
             aria-label="Filter status pengaduan"
-            className="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 gap-1"
+            className="inline-flex flex-wrap rounded-lg bg-[#E9EFF6] p-1 gap-1"
           >
             {(
               [
@@ -292,11 +292,11 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
       </section>
 
       {/* Main 2-Column Workspace */}
-      <section className="grid lg:grid-cols-12 gap-6 items-start">
+      <section className="grid lg:grid-cols-12 gap-6 lg:gap-4 items-start">
         {/* Left: Structured Ticket Table */}
-        <div className="lg:col-span-7 rounded-xl bg-white border border-slate-200 overflow-hidden">
+        <div className="lg:col-span-7 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
           {filtered.length === 0 ? (
-            <div className="p-10 text-center space-y-2">
+            <div className="p-10 lg:p-6 text-center space-y-2">
               <Inbox className="w-8 h-8 text-slate-300 mx-auto" />
               <div className="text-sm font-semibold text-ocean">Tidak ada tiket ditemukan</div>
               <p className="text-xs text-slate-500">
@@ -307,14 +307,14 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    <th className="py-3 px-4">Tiket & Tanggal</th>
-                    <th className="py-3 px-4">Laporan & Pelapor</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Aksi</th>
+                  <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <th className="py-3 px-4 lg:py-2.5 lg:px-3">Tiket & Tanggal</th>
+                    <th className="py-3 px-4 lg:py-2.5 lg:px-3">Laporan & Pelapor</th>
+                    <th className="py-3 px-4 lg:py-2.5 lg:px-3">Status</th>
+                    <th className="py-3 px-4 lg:py-2.5 lg:px-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-ocean/[0.06] text-xs">
                   {filtered.map((item) => {
                     const isSelected = selectedTicket?.id === item.id;
                     const meta = STATUS_META[item.status];
@@ -328,7 +328,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                             : 'hover:bg-slate-50'
                         }`}
                       >
-                        <td className="py-3.5 px-4 align-top whitespace-nowrap">
+                        <td className="py-3.5 px-4 lg:py-2.5 lg:px-3 align-top whitespace-nowrap">
                           <div className="font-mono font-bold text-ocean tabular-nums">
                             {item.ticketCode}
                           </div>
@@ -336,7 +336,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                             {formatDateTimeId(item.createdAt)}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 align-top min-w-[200px]">
+                        <td className="py-3.5 px-4 lg:py-2.5 lg:px-3 align-top min-w-[200px]">
                           <div className="font-semibold text-slate-900 line-clamp-2">
                             {item.subject}
                           </div>
@@ -344,13 +344,13 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                             {item.category} · {item.isAnonymous ? 'Pelapor Anonim' : item.reporterName} ({item.reporterRole})
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 align-top whitespace-nowrap">
+                        <td className="py-3.5 px-4 lg:py-2.5 lg:px-3 align-top whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1.5 font-semibold ${meta.textClass}`}>
                             <span className={`w-2 h-2 rounded-full ${meta.dotClass}`} />
                             <span>{meta.label}</span>
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 align-top text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 lg:py-2.5 lg:px-3 align-top text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -376,7 +376,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
         </div>
 
         {/* Right: Ticket Detail & Official Response Form */}
-        <div className="lg:col-span-5 rounded-xl bg-white border border-slate-200 p-5 space-y-5 lg:sticky lg:top-20">
+        <div className="lg:col-span-5 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-5 lg:space-y-3.5 lg:sticky lg:top-18">
           {!selectedTicket ? (
             <div className="py-12 text-center text-xs text-slate-500">
               Pilih salah satu tiket di daftar sebelah kiri untuk melihat detail laporan dan memberikan tanggapan resmi.
@@ -412,7 +412,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
               </div>
 
               {/* Reporter Info (Private Contact visible only here to staff) */}
-              <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 text-xs">
+              <div className="rounded-lg bg-[#F3F6FA] p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-ocean">
                     <User className="w-3.5 h-3.5 text-slate-500" />
@@ -426,7 +426,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                 </div>
 
                 {selectedTicket.reporterContact ? (
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-ocean/[0.06]">
                     <div className="flex items-center gap-1.5 text-slate-700 min-w-0">
                       <Phone className="w-3.5 h-3.5 text-leaf shrink-0" />
                       <span className="font-mono font-semibold tabular-nums truncate">
@@ -447,7 +447,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                  <div className="text-[11px] text-slate-500 pt-1 border-t border-ocean/[0.06]">
                     Pelapor tidak mencantumkan nomor kontak; komunikasi melalui kode tiket.
                   </div>
                 )}
@@ -458,7 +458,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   Isi Laporan / Aspirasi
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-white p-3.5 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
+                <div className="rounded-lg bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-3.5 text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">
                   {selectedTicket.message}
                 </div>
               </div>
@@ -526,8 +526,8 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                     role="status"
                     className={`rounded-lg px-3.5 py-2.5 text-xs flex items-start gap-2 ${
                       feedback.type === 'success'
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
-                        : 'bg-red-50 border border-red-200 text-crimson'
+                        ? 'bg-emerald-500/[0.08] text-emerald-800'
+                        : 'bg-crimson/[0.08] text-crimson'
                     }`}
                   >
                     {feedback.type === 'success' && (
@@ -563,7 +563,7 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                 {canDelete && (
                   <div className="flex items-center justify-between gap-2">
                     {confirmDeleteId === selectedTicket.id ? (
-                      <div className="w-full rounded-lg bg-red-50 border border-red-200 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="w-full rounded-lg bg-crimson/[0.08] p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="font-semibold text-crimson">
                           Hapus permanen tiket {selectedTicket.ticketCode}?
                         </span>

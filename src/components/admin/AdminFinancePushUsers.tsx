@@ -172,35 +172,35 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       {statusMsg && (
-        <div role="status" className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-leaf font-medium">
+        <div role="status" className="rounded-xl bg-emerald-500/[0.08] px-4 py-3 text-sm text-leaf font-medium">
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div role="alert" className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-crimson font-medium">
+        <div role="alert" className="rounded-xl bg-crimson/[0.08] px-4 py-3 text-sm text-crimson font-medium">
           {errorMsg}
         </div>
       )}
 
       {mode === 'finance' && (
-        <div className="space-y-6">
+        <div className="space-y-6 lg:space-y-4">
           {/* Summary Strip */}
-          <div className="grid sm:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-white border border-slate-200 p-5">
+          <div className="grid sm:grid-cols-3 gap-4 lg:gap-3.5">
+            <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4">
               <div className="text-xs text-slate-500">Total Pemasukan</div>
               <div className="font-mono text-xl font-bold text-leaf mt-1 tabular-nums">
                 {formatRupiah(financeSummary.totalIncome)}
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-slate-200 p-5">
+            <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4">
               <div className="text-xs text-slate-500">Total Pengeluaran</div>
               <div className="font-mono text-xl font-bold text-ocean mt-1 tabular-nums">
                 {formatRupiah(financeSummary.totalExpense)}
               </div>
             </div>
-            <div className="rounded-xl bg-white border border-slate-200 p-5">
+            <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4">
               <div className="text-xs text-slate-500">Saldo Kas Sekolah</div>
               <div className="font-mono text-xl font-bold text-bantan mt-1 tabular-nums">
                 {formatRupiah(financeSummary.currentBalance)}
@@ -211,7 +211,7 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
           {/* Form Input Transaksi Bendahara */}
           <form
             onSubmit={handleAddFinance}
-            className="rounded-xl bg-white border border-slate-200 p-6 space-y-4 no-print"
+            className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-4 xl:p-5 space-y-4 no-print"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -323,38 +323,38 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
           </form>
 
           {/* Buku Kas Internal */}
-          <div className="rounded-xl bg-white border border-slate-200 overflow-x-auto">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <th className="py-3 px-4">Tanggal / TW</th>
-                  <th className="py-3 px-4">Pos & Uraian</th>
-                  <th className="py-3 px-4">Kuitansi Internal</th>
-                  <th className="py-3 px-4 text-right">Nominal</th>
-                  <th className="py-3 px-4 text-right no-print">Aksi</th>
+                <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
+                  <th className="py-3 px-4 lg:py-2.5 lg:px-3">Tanggal / TW</th>
+                  <th className="py-3 px-4 lg:py-2.5 lg:px-3">Pos & Uraian</th>
+                  <th className="py-3 px-4 lg:py-2.5 lg:px-3">Kuitansi Internal</th>
+                  <th className="py-3 px-4 lg:py-2.5 lg:px-3 text-right">Nominal</th>
+                  <th className="py-3 px-4 lg:py-2.5 lg:px-3 text-right no-print">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-ocean/[0.06]">
                 {financeTransactions.map((tx) => (
                   <tr key={tx.id}>
-                    <td className="py-3 px-4 font-mono text-xs whitespace-nowrap tabular-nums">
+                    <td className="py-3 px-4 lg:py-2.5 lg:px-3 font-mono text-xs whitespace-nowrap tabular-nums">
                       {tx.date} · {tx.quarter}
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 lg:py-2.5 lg:px-3">
                       <div className="font-semibold text-ocean">{tx.category}</div>
                       <div className="text-xs text-slate-600">{tx.description}</div>
                     </td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600">
+                    <td className="py-3 px-4 lg:py-2.5 lg:px-3 font-mono text-xs text-slate-600">
                       {tx.receiptCode || '-'}
                     </td>
                     <td
-                      className={`py-3 px-4 font-mono font-bold text-right whitespace-nowrap tabular-nums ${
+                      className={`py-3 px-4 lg:py-2.5 lg:px-3 font-mono font-bold text-right whitespace-nowrap tabular-nums ${
                         tx.type === 'PEMASUKAN' ? 'text-leaf' : 'text-ocean'
                       }`}
                     >
                       {tx.type === 'PEMASUKAN' ? '+' : '-'} {formatRupiah(tx.amount)}
                     </td>
-                    <td className="py-3 px-4 text-right no-print">
+                    <td className="py-3 px-4 lg:py-2.5 lg:px-3 text-right no-print">
                       <button
                         type="button"
                         onClick={() => handleDeleteFinance(tx.id)}
@@ -371,9 +371,9 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
           </div>
 
           {/* Audit Trail Keuangan */}
-          <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-3 no-print">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-3 no-print">
             <h3 className="font-heading font-bold text-base text-ocean">Audit Trail Keuangan</h3>
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-ocean/[0.06] text-xs">
               {auditLogs
                 .filter((a) => a.module === 'Keuangan')
                 .slice(0, 8)
@@ -393,10 +393,10 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
       )}
 
       {mode === 'push' && (
-        <div className="space-y-6">
+        <div className="space-y-6 lg:space-y-4">
           <form
             onSubmit={handleBroadcastPush}
-            className="rounded-xl bg-white border border-slate-200 p-6 space-y-4"
+            className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-4 xl:p-5 space-y-4"
           >
             <div>
               <h2 className="font-heading font-bold text-lg text-ocean">
@@ -446,8 +446,8 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
             </button>
           </form>
 
-          <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100">
-            <div className="p-5 border-b border-slate-200">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] divide-y divide-ocean/[0.06]">
+            <div className="p-5 lg:px-4 lg:py-3 border-b border-ocean/[0.06]">
               <h3 className="font-heading font-bold text-base text-ocean">
                 Riwayat Pengiriman Notifikasi ({pushNotifications.length})
               </h3>
@@ -472,10 +472,10 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
       )}
 
       {mode === 'users' && (
-        <div className="space-y-6">
+        <div className="space-y-6 lg:space-y-4">
           <form
             onSubmit={handleCreateUser}
-            className="rounded-xl bg-white border border-slate-200 p-6 space-y-4"
+            className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-4 xl:p-5 space-y-4"
           >
             <div>
               <h2 className="font-heading font-bold text-lg text-ocean">
@@ -536,7 +536,7 @@ export const AdminFinancePushUsers: React.FC<AdminFinancePushUsersProps> = ({
             </button>
           </form>
 
-          <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] divide-y divide-ocean/[0.06]">
             {staffUsers.map((u) => (
               <div key={u.id} className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>

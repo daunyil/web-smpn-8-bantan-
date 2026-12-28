@@ -23,61 +23,61 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
     finance.totalIncome > 0 ? Math.round((finance.totalExpense / finance.totalIncome) * 100) : 0;
 
   return (
-    <main className="pt-24 pb-20 bg-slate-50 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <main className="pt-20 lg:pt-22 pb-10 lg:pb-12 bg-[#F3F6FA] min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-4">
         {/* Header */}
-        <section className="rounded-2xl bg-ocean text-white p-7 sm:p-10 space-y-3">
+        <section className="rounded-2xl bg-ocean text-white p-7 sm:p-10 lg:p-5 xl:p-6 space-y-3 lg:space-y-2">
           <p className="text-xs sm:text-sm font-bold text-gold">
             Keterbukaan Informasi Publik · Tahun Anggaran {finance.fiscalYear}
           </p>
-          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold leading-tight">
+          <h1 className="font-heading text-2xl sm:text-4xl lg:text-3xl font-extrabold leading-tight">
             Transparansi Laporan Keuangan {schoolName}
           </h1>
-          <p className="text-sm sm:text-base text-blue-100 max-w-3xl leading-relaxed">
+          <p className="text-sm sm:text-base lg:text-sm text-blue-100 max-w-3xl leading-relaxed">
             Ringkasan realisasi penerimaan dan penggunaan Dana BOS Reguler serta kas operasional sekolah per triwulan untuk mendukung pengawasan komite sekolah dan masyarakat Desa Muntai.
           </p>
         </section>
 
         {/* KPI Cards */}
-        <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="rounded-xl bg-white border border-slate-200 p-5">
+        <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-3.5">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
             <div className="text-xs font-medium text-slate-500">Total Pemasukan ({finance.fiscalYear})</div>
-            <div className="font-mono text-xl sm:text-2xl font-bold text-leaf mt-1.5 tabular-nums">
+            <div className="font-mono text-xl sm:text-2xl lg:text-xl font-bold text-leaf mt-1.5 lg:mt-1 tabular-nums">
               {formatRupiah(finance.totalIncome)}
             </div>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-5">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
             <div className="text-xs font-medium text-slate-500">Total Realisasi Belanja</div>
-            <div className="font-mono text-xl sm:text-2xl font-bold text-ocean mt-1.5 tabular-nums">
+            <div className="font-mono text-xl sm:text-2xl lg:text-xl font-bold text-ocean mt-1.5 lg:mt-1 tabular-nums">
               {formatRupiah(finance.totalExpense)}
             </div>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-5">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
             <div className="text-xs font-medium text-slate-500">Saldo Kas Berjalan</div>
-            <div className="font-mono text-xl sm:text-2xl font-bold text-bantan mt-1.5 tabular-nums">
+            <div className="font-mono text-xl sm:text-2xl lg:text-xl font-bold text-bantan mt-1.5 lg:mt-1 tabular-nums">
               {formatRupiah(finance.currentBalance)}
             </div>
           </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-5">
+          <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
             <div className="text-xs font-medium text-slate-500">Tingkat Serapan Anggaran</div>
-            <div className="font-mono text-xl sm:text-2xl font-bold text-ocean mt-1.5 tabular-nums">
+            <div className="font-mono text-xl sm:text-2xl lg:text-xl font-bold text-ocean mt-1.5 lg:mt-1 tabular-nums">
               {absorptionRate}%
             </div>
           </div>
         </section>
 
         {/* Charts & Category Breakdown */}
-        <section className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+        <section className="grid lg:grid-cols-12 gap-6 lg:gap-5">
+          <div className="lg:col-span-7 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-5 space-y-4 lg:space-y-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-ocean">
+              <h2 className="font-heading font-bold text-lg lg:text-base text-ocean">
                 Grafik Pemasukan vs Pengeluaran per Triwulan
               </h2>
               <p className="text-xs text-slate-500">
                 Perbandingan alokasi dan realisasi anggaran sekolah sepanjang tahun {finance.fiscalYear}
               </p>
             </div>
-            <div className="h-72 w-full">
+            <div className="h-72 lg:h-60 xl:h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={finance.byQuarter} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -98,9 +98,9 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <div className="lg:col-span-5 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-5 space-y-4 lg:space-y-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-ocean">
+              <h2 className="font-heading font-bold text-lg lg:text-base text-ocean">
                 Distribusi per Pos Anggaran
               </h2>
               <p className="text-xs text-slate-500">
@@ -124,7 +124,7 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
                           {formatRupiah(cat.pengeluaran)} ({pct}%)
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#E9EFF6] overflow-hidden">
                         <div
                           className="h-full bg-bantan rounded-full"
                           style={{ width: `${Math.min(100, pct)}%` }}
@@ -138,10 +138,10 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
         </section>
 
         {/* Public Sanitized Ledger Table */}
-        <section className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
-          <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+          <div className="p-6 lg:px-5 lg:py-4 border-b border-ocean/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-heading font-bold text-lg text-ocean">
+              <h2 className="font-heading font-bold text-lg lg:text-base text-ocean">
                 Rekapitulasi Realisasi Anggaran Publik
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -157,33 +157,33 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-3.5 px-5">Tanggal</th>
-                  <th className="py-3.5 px-5">Triwulan</th>
-                  <th className="py-3.5 px-5">Pos Anggaran</th>
-                  <th className="py-3.5 px-5">Uraian Kegiatan</th>
-                  <th className="py-3.5 px-5">Jenis</th>
-                  <th className="py-3.5 px-5 text-right">Nominal</th>
+                <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-xs font-semibold text-slate-600">
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4">Tanggal</th>
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4">Triwulan</th>
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4">Pos Anggaran</th>
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4">Uraian Kegiatan</th>
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4">Jenis</th>
+                  <th className="py-3.5 px-5 lg:py-2.5 lg:px-4 text-right">Nominal</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-ocean/[0.06]">
                 {finance.recentPublicEntries.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/70">
-                    <td className="py-3.5 px-5 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                  <tr key={row.id} className="hover:bg-[#F3F6FA]/80">
+                    <td className="py-3.5 px-5 lg:py-2.5 lg:px-4 font-mono text-xs text-slate-600 whitespace-nowrap tabular-nums">
                       {row.date}
                     </td>
-                    <td className="py-3.5 px-5 text-xs font-semibold text-ocean whitespace-nowrap">
+                    <td className="py-3.5 px-5 lg:py-2.5 lg:px-4 text-xs font-semibold text-ocean whitespace-nowrap">
                       {row.quarter}
                     </td>
-                    <td className="py-3.5 px-5 font-medium text-ocean">{row.category}</td>
-                    <td className="py-3.5 px-5 text-slate-600">{row.description}</td>
-                    <td className="py-3.5 px-5 text-xs font-semibold whitespace-nowrap">
+                    <td className="py-3.5 px-5 lg:py-2.5 lg:px-4 font-medium text-ocean">{row.category}</td>
+                    <td className="py-3.5 px-5 lg:py-2.5 lg:px-4 text-slate-600">{row.description}</td>
+                    <td className="py-3.5 px-5 lg:py-2.5 lg:px-4 text-xs font-semibold whitespace-nowrap">
                       <span className={row.type === 'PEMASUKAN' ? 'text-leaf' : 'text-bantan'}>
                         {row.type === 'PEMASUKAN' ? 'Pemasukan' : 'Pengeluaran'}
                       </span>
                     </td>
                     <td
-                      className={`py-3.5 px-5 font-mono font-semibold text-right whitespace-nowrap tabular-nums ${
+                      className={`py-3.5 px-5 lg:py-2.5 lg:px-4 font-mono font-semibold text-right whitespace-nowrap tabular-nums ${
                         row.type === 'PEMASUKAN' ? 'text-leaf' : 'text-ocean'
                       }`}
                     >

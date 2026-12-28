@@ -142,11 +142,11 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
   )}`;
 
   return (
-    <main className="pt-24 pb-20 bg-slate-50 min-h-screen print:pt-4 print:pb-4 print:bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <main className="pt-20 lg:pt-22 pb-10 lg:pb-12 bg-[#F3F6FA] min-h-screen print:pt-4 print:pb-4 print:bg-white">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-5">
         {!portalData ? (
-          <section className="max-w-xl mx-auto rounded-2xl bg-white border border-slate-200 p-6 sm:p-10 space-y-6 shadow-sm">
-            <div className="space-y-2">
+          <section className="max-w-xl mx-auto rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 sm:p-10 lg:p-6 space-y-6 lg:space-y-4">
+            <div className="space-y-2 lg:space-y-1.5">
               <p className="text-xs sm:text-sm font-bold text-bantan">
                 Portal Orang Tua & Siswa · Tanpa Kata Sandi
               </p>
@@ -161,16 +161,16 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl bg-red-50 border border-red-200 p-4 flex items-start gap-2.5 text-sm text-crimson"
+                className="rounded-xl bg-crimson/[0.08] p-4 lg:p-3 flex items-start gap-2.5 text-sm text-crimson"
               >
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5 lg:space-y-3.5">
               <div>
-                <label htmlFor="portal-nisn" className="block text-sm font-semibold text-ocean mb-1.5">
+                <label htmlFor="portal-nisn" className="block text-sm lg:text-xs font-semibold text-ocean mb-1.5 lg:mb-1">
                   Nomor Induk Siswa Nasional (NISN)
                 </label>
                 <input
@@ -181,20 +181,20 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   value={nisn}
                   onChange={(e) => setNisn(e.target.value.replace(/\D/g, '').slice(0, 12))}
                   placeholder="Contoh: 0118001001"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 text-base font-mono tabular-nums focus:outline-none focus:border-bantan"
+                  className="w-full px-4 py-3 lg:px-3.5 lg:py-2 rounded-lg border border-slate-300 bg-white text-base lg:text-sm font-mono tabular-nums focus:outline-none focus:border-bantan"
                 />
               </div>
 
               <div>
-                <span className="block text-sm font-semibold text-ocean mb-1.5">
+                <span className="block text-sm lg:text-xs font-semibold text-ocean mb-1.5 lg:mb-1">
                   Tanggal Lahir Anak
                 </span>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-3 lg:gap-2.5">
                   <select
                     aria-label="Tanggal lahir"
                     value={day}
                     onChange={(e) => setDay(e.target.value)}
-                    className="px-3 py-3 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
+                    className="px-3 py-3 lg:py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
                   >
                     {DAYS.map((d) => (
                       <option key={d} value={d}>
@@ -206,7 +206,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     aria-label="Bulan lahir"
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="px-3 py-3 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
+                    className="px-3 py-3 lg:py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
                   >
                     {MONTHS.map((m) => (
                       <option key={m.val} value={m.val}>
@@ -218,7 +218,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     aria-label="Tahun lahir"
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="px-3 py-3 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
+                    className="px-3 py-3 lg:py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-bantan"
                   >
                     {YEARS.map((y) => (
                       <option key={y} value={y}>
@@ -232,13 +232,13 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-lg bg-bantan hover:bg-ocean disabled:opacity-60 text-white font-heading font-bold text-base transition-colors cursor-pointer"
+                className="w-full py-3.5 lg:py-2.5 rounded-lg bg-bantan hover:bg-ocean disabled:opacity-60 text-white font-heading font-bold text-base lg:text-sm transition-colors cursor-pointer"
               >
                 {loading ? 'Memeriksa Data Siswa...' : 'Buka Data Akademik Anak'}
               </button>
             </form>
 
-            <div className="pt-4 border-t border-slate-200 space-y-3">
+            <div className="pt-4 lg:pt-3 border-t border-ocean/[0.06] space-y-3 lg:space-y-2.5">
               <div className="text-xs text-slate-500">
                 Contoh data uji siswa terdaftar (klik untuk langsung mencoba):
               </div>
@@ -246,14 +246,14 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                 <button
                   type="button"
                   onClick={() => handleQuickDemo('0118001001', '15', '04', '2012')}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-ocean cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#E9EFF6] hover:bg-[#dce5f0] text-xs font-semibold text-ocean cursor-pointer"
                 >
                   Alif Pratama (IX-A · 0118001001)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickDemo('0128002004', '27', '05', '2013')}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-ocean cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#E9EFF6] hover:bg-[#dce5f0] text-xs font-semibold text-ocean cursor-pointer"
                 >
                   Dimas Kurniawan (VIII-A · 0128002004)
                 </button>
@@ -392,15 +392,15 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
             {/* =========================================================
                 INTERACTIVE SCREEN VIEW (NO-PRINT)
             ========================================================== */}
-            <div className="space-y-6 no-print">
+            <div className="space-y-6 lg:space-y-4 no-print">
               {/* Header Kartu Siswa */}
-              <section className="rounded-2xl bg-ocean text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="space-y-1.5">
+              <section className="rounded-2xl bg-ocean text-white p-6 sm:p-8 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-4">
+                <div className="space-y-1.5 lg:space-y-1">
                   <div className="text-xs font-semibold text-gold">
                     Kelas {portalData.student.classroomName} · Wali Kelas:{' '}
                     {portalData.classroom?.homeroomTeacherName || '-'}
                   </div>
-                  <h1 className="font-heading text-2xl sm:text-3xl font-extrabold">
+                  <h1 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight">
                     {portalData.student.name}
                   </h1>
                   <p className="text-xs sm:text-sm text-blue-100 font-mono tabular-nums">
@@ -412,7 +412,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white text-ocean hover:bg-blue-50 font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white text-ocean hover:bg-blue-50 font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Cetak Ringkasan</span>
@@ -420,7 +420,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   <button
                     type="button"
                     onClick={handleEnableStudentPush}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
                   >
                     <BellRing className="w-4 h-4" />
                     <span>{pushSubscribed ? 'Notifikasi Aktif' : 'Info Push'}</span>
@@ -429,16 +429,16 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     href={settings.kubukuUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 whitespace-nowrap"
                   >
                     <BookOpen className="w-4 h-4 text-gold" />
-                    <span>Kubuku</span>
+                    <span>Buku Paket SMP (SIBI)</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <button
                     type="button"
                     onClick={() => setPortalData(null)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Ganti Siswa</span>
@@ -447,31 +447,31 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
               </section>
 
               {/* 3 Kartu Ringkasan Ramah Orang Tua */}
-              <section className="grid sm:grid-cols-3 gap-4">
-                <div className="rounded-xl bg-white border border-slate-200 p-5">
+              <section className="grid sm:grid-cols-3 gap-4 lg:gap-3.5">
+                <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
                   <div className="text-xs text-slate-500 font-medium">Rata-Rata Nilai Rapor</div>
-                  <div className="font-mono text-3xl font-bold text-bantan mt-1 tabular-nums">
+                  <div className="font-mono text-3xl lg:text-2xl font-bold text-bantan mt-1 lg:mt-0.5 tabular-nums">
                     {portalData.averageScore || '-'}
                   </div>
-                  <div className="text-xs text-slate-600 mt-1">
+                  <div className="text-xs text-slate-600 mt-1 lg:mt-0.5">
                     Dari {portalData.grades.length} mata pelajaran tercatat
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-slate-200 p-5">
+                <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
                   <div className="text-xs text-slate-500 font-medium">Persentase Kehadiran</div>
-                  <div className="font-mono text-3xl font-bold text-leaf mt-1 tabular-nums">
+                  <div className="font-mono text-3xl lg:text-2xl font-bold text-leaf mt-1 lg:mt-0.5 tabular-nums">
                     {portalData.attendanceSummary.percentage}%
                   </div>
-                  <div className="text-xs text-slate-600 mt-1 tabular-nums">
+                  <div className="text-xs text-slate-600 mt-1 lg:mt-0.5 tabular-nums">
                     Hadir {portalData.attendanceSummary.hadir} · Sakit {portalData.attendanceSummary.sakit} · Izin {portalData.attendanceSummary.izin} · Alfa {portalData.attendanceSummary.alfa}
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-slate-200 p-5">
+                <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
                   <div className="text-xs text-slate-500 font-medium">Akumulasi Poin Kedisiplinan</div>
                   <div
-                    className={`font-mono text-3xl font-bold mt-1 tabular-nums ${
+                    className={`font-mono text-3xl lg:text-2xl font-bold mt-1 lg:mt-0.5 tabular-nums ${
                       portalData.disciplineSummary.totalPoints >= 50
                         ? 'text-crimson'
                         : portalData.disciplineSummary.totalPoints >= 25
@@ -481,7 +481,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   >
                     {portalData.disciplineSummary.totalPoints} Poin
                   </div>
-                  <div className="text-xs font-semibold text-slate-700 mt-1">
+                  <div className="text-xs font-semibold text-slate-700 mt-1 lg:mt-0.5">
                     {portalData.disciplineSummary.label}
                   </div>
                 </div>
@@ -491,7 +491,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
               <div
                 role="tablist"
                 aria-label="Bagian Portal Akademik Anak"
-                className="flex flex-wrap gap-1.5 p-1 bg-slate-200/80 rounded-xl w-fit"
+                className="flex flex-wrap gap-1.5 p-1 bg-[#E9EFF6] rounded-xl w-fit"
               >
                 {(
                   [
@@ -508,8 +508,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     role="tab"
                     aria-selected={activeTab === key}
                     onClick={() => setActiveTab(key)}
-                    className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                      activeTab === key ? 'bg-white text-ocean shadow-xs' : 'text-slate-600 hover:text-ocean'
+                    className={`px-4 py-2 lg:px-3.5 lg:py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      activeTab === key ? 'bg-[#FAFBFD] text-ocean shadow-xs' : 'text-slate-600 hover:text-ocean'
                     }`}
                   >
                     {label}
@@ -519,8 +519,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
               {/* Tab 1: Nilai (Tabel Terstruktur) */}
               {activeTab === 'nilai' && (
-                <section className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+                  <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06] flex items-center justify-between">
                     <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
                       Daftar Nilai & Capaian Akademik
                     </h2>
@@ -536,34 +536,34 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                            <th className="py-2.5 px-4 w-10">No</th>
-                            <th className="py-2.5 px-4">Mata Pelajaran</th>
-                            <th className="py-2.5 px-4">Semester</th>
-                            <th className="py-2.5 px-4 text-right">Formatif</th>
-                            <th className="py-2.5 px-4 text-right">Sumatif</th>
-                            <th className="py-2.5 px-4 text-right">Nilai Akhir</th>
-                            <th className="py-2.5 px-4 text-center">Predikat</th>
+                          <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5 w-10">No</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Mata Pelajaran</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Semester</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right">Formatif</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right">Sumatif</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right">Nilai Akhir</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-center">Predikat</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-ocean/[0.06]">
                           {portalData.grades.map((g, idx) => (
-                            <tr key={g.id} className="hover:bg-slate-50/70">
-                              <td className="py-2.5 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                            <tr key={g.id} className="hover:bg-[#F3F6FA]/80">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-mono text-xs text-slate-500 tabular-nums">
                                 {idx + 1}
                               </td>
-                              <td className="py-2.5 px-4 font-semibold text-ocean">{g.subject}</td>
-                              <td className="py-2.5 px-4 text-xs text-slate-500">{g.semester}</td>
-                              <td className="py-2.5 px-4 text-right font-mono tabular-nums">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-semibold text-ocean">{g.subject}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-xs text-slate-500">{g.semester}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right font-mono tabular-nums">
                                 {g.formative}
                               </td>
-                              <td className="py-2.5 px-4 text-right font-mono tabular-nums">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right font-mono tabular-nums">
                                 {g.summative}
                               </td>
-                              <td className="py-2.5 px-4 text-right font-mono font-bold text-bantan tabular-nums">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right font-mono font-bold text-bantan tabular-nums">
                                 {g.finalScore}
                               </td>
-                              <td className="py-2.5 px-4 text-center font-mono font-bold text-ocean">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-center font-mono font-bold text-ocean">
                                 {g.predicate}
                               </td>
                             </tr>
@@ -577,8 +577,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
               {/* Tab 2: Jadwal Pelajaran (Tabel Terstruktur) */}
               {activeTab === 'jadwal' && (
-                <section className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-slate-200">
+                <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+                  <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06]">
                     <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
                       Jadwal Pelajaran Kelas {portalData.student.classroomName}
                     </h2>
@@ -591,24 +591,24 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                            <th className="py-2.5 px-4">Hari</th>
-                            <th className="py-2.5 px-4">Jam Pelajaran</th>
-                            <th className="py-2.5 px-4">Mata Pelajaran</th>
-                            <th className="py-2.5 px-4">Guru Pengampu</th>
+                          <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Hari</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Jam Pelajaran</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Mata Pelajaran</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Guru Pengampu</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-ocean/[0.06]">
                           {sortedSchedules.map((sch) => (
-                            <tr key={sch.id} className="hover:bg-slate-50/70">
-                              <td className="py-2.5 px-4 font-bold text-bantan whitespace-nowrap">
+                            <tr key={sch.id} className="hover:bg-[#F3F6FA]/80">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-bold text-bantan whitespace-nowrap">
                                 {sch.day}
                               </td>
-                              <td className="py-2.5 px-4 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
                                 {sch.timeSlot}
                               </td>
-                              <td className="py-2.5 px-4 font-semibold text-ocean">{sch.subject}</td>
-                              <td className="py-2.5 px-4 text-slate-600">{sch.teacherName}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-semibold text-ocean">{sch.subject}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-slate-600">{sch.teacherName}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -620,8 +620,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
               {/* Tab 3: Riwayat Kehadiran (Tabel Terstruktur) */}
               {activeTab === 'presensi' && (
-                <section className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+                  <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06] flex items-center justify-between">
                     <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
                       Riwayat Kehadiran Harian
                     </h2>
@@ -637,20 +637,20 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                            <th className="py-2.5 px-4">Tanggal</th>
-                            <th className="py-2.5 px-4">Status</th>
-                            <th className="py-2.5 px-4">Pencatat</th>
-                            <th className="py-2.5 px-4">Keterangan</th>
+                          <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Tanggal</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Status</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Pencatat</th>
+                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Keterangan</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-ocean/[0.06]">
                           {portalData.attendanceSummary.recent.map((att) => (
-                            <tr key={att.id} className="hover:bg-slate-50/70">
-                              <td className="py-2.5 px-4 font-mono text-xs font-semibold text-ocean tabular-nums whitespace-nowrap">
+                            <tr key={att.id} className="hover:bg-[#F3F6FA]/80">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-mono text-xs font-semibold text-ocean tabular-nums whitespace-nowrap">
                                 {att.date}
                               </td>
-                              <td className="py-2.5 px-4">
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5">
                                 <span
                                   className={`text-xs font-bold ${
                                     att.status === 'HADIR'
@@ -663,8 +663,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                                   {att.status}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-4 text-slate-600">{att.recordedBy}</td>
-                              <td className="py-2.5 px-4 text-slate-500">{att.note || '—'}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-slate-600">{att.recordedBy}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-slate-500">{att.note || '—'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -676,12 +676,12 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
               {/* Tab 4: Poin Pelanggaran & Pembinaan */}
               {activeTab === 'poin' && (
-                <section className="space-y-4">
+                <section className="space-y-4 lg:space-y-3">
                   <div
-                    className={`rounded-xl border p-5 flex items-start gap-3 ${
+                    className={`rounded-xl p-5 lg:p-4 flex items-start gap-3 ${
                       portalData.disciplineSummary.totalPoints >= 25
-                        ? 'bg-amber-50 border-amber-200'
-                        : 'bg-emerald-50 border-emerald-200'
+                        ? 'bg-amber-500/[0.10]'
+                        : 'bg-emerald-500/[0.08]'
                     }`}
                   >
                     {portalData.disciplineSummary.totalPoints >= 25 ? (
@@ -701,13 +701,13 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   </div>
 
                   {portalData.violations.length === 0 ? (
-                    <div className="rounded-xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-600">
+                    <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-8 lg:p-6 text-center text-sm text-slate-600">
                       Tidak ada catatan pelanggaran tata tertib. Terima kasih atas kedisiplinan yang baik!
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-3 lg:space-y-2.5">
                       {portalData.violations.map((v) => (
-                        <div key={v.id} className="rounded-xl bg-white border border-slate-200 p-5 space-y-2">
+                        <div key={v.id} className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-2 lg:space-y-1.5">
                           <div className="flex items-start justify-between gap-3">
                             <div>
                               <div className="text-xs text-slate-500 font-mono tabular-nums">
@@ -738,9 +738,9 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
               {/* Tab 5: Notifikasi Push Orang Tua */}
               {activeTab === 'notif' && (
-                <section className="space-y-3">
+                <section className="space-y-3 lg:space-y-2.5">
                   {portalData.notifications.map((n) => (
-                    <div key={n.id} className="rounded-xl bg-white border border-slate-200 p-5 space-y-1">
+                    <div key={n.id} className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-1">
                       <div className="text-xs text-slate-500">
                         <span className="font-semibold text-bantan">{n.sentBy}</span>
                         {' · '}

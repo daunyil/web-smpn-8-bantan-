@@ -11,12 +11,15 @@ import {
   Pin,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import type { Announcement, AnnouncementUrgency, SiteSettings } from '../../../types';
 import { apiRequest, ApiError } from '../../../lib/api';
+import type { GeneratedAnnouncementLetter } from '../../../lib/announcementTemplates';
+import { compressImageFile, formatBytesCompact } from '../../../lib/imageCompressor';
 import {
   ALLOWED_ANNOUNCEMENT_ATTACHMENT_MIMES,
   ANNOUNCEMENT_URGENCIES,
@@ -25,6 +28,7 @@ import {
   formatFileSizeLabel,
 } from '../../../lib/schoolLogic';
 import { OfficialAnnouncementModal } from '../../OfficialAnnouncementModal';
+import { AnnouncementTemplateModal } from './AnnouncementTemplateModal';
 
 interface PendingAttachmentUpload {
   fileName: string;
@@ -38,6 +42,7 @@ interface CmsAnnouncementsTabProps {
   draft: SiteSettings;
   announcements: Announcement[];
   principalPublicNip?: string;
+  openTemplateSignal?: number;
   onRefresh: () => Promise<void>;
   onNotify: (msg: string, isErr?: boolean) => void;
 }
@@ -47,11 +52,13 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
   draft,
   announcements,
   principalPublicNip,
+  openTemplateSignal,
   onRefresh,
   onNotify,
 }) => {
   const [search, setSearch] = useState('');
   const [urgencyFilter, setUrgencyFilter] = useState<'ALL' | AnnouncementUrgency | 'WITH_FILE'>('ALL');
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [movingId, setMovingId] = useState<string | null>(null);
   const [pinningId, setPinningId] = useState<string | null>(null);
 
@@ -85,18 +92,43 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [editingAnn]);
 
-  const readAttachmentFile = (
+  useEffect(() => {
+    if (openTemplateSignal && openTemplateSignal > 0) {
+      setShowTemplateModal(true);
+    }
+  }, [openTemplateSignal]);
+
+  const readAttachmentFile = async (
     file: File | null,
     onReady: (upload: PendingAttachmentUpload) => void
   ) => {
     if (!file) return;
     const rawMime = file.type.toLowerCase();
-    const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
-    if (!(ALLOWED_ANNOUNCEMENT_ATTACHMENT_MIMES as readonly string[]).includes(mimeType)) {
+    const initialMime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+    if (!(ALLOWED_ANNOUNCEMENT_ATTACHMENT_MIMES as readonly string[]).includes(initialMime)) {
       onNotify('Lampiran surat resmi harus berformat PDF, JPG, atau PNG.', true);
       return;
     }
-    if (file.size <= 0 || file.size > MAX_ANNOUNCEMENT_ATTACHMENT_BYTES) {
+
+    let preparedFile = file;
+    let finalMime = initialMime;
+    if (initialMime.startsWith('image/')) {
+      preparedFile = await compressImageFile(file, { maxWidth: 1280, quality: 0.82 });
+      const nextMime = preparedFile.type.toLowerCase();
+      // Backend attachment endpoint only accepts PDF/JPG/PNG; keep original if compressed to WebP
+      if (nextMime === 'image/jpeg' || nextMime === 'image/png') {
+        finalMime = nextMime;
+      } else {
+        preparedFile = file;
+      }
+      if (preparedFile !== file && preparedFile.size < file.size) {
+        onNotify(
+          `Lampiran foto diperkecil otomatis: ${formatBytesCompact(file.size)} → ${formatBytesCompact(preparedFile.size)}.`
+        );
+      }
+    }
+
+    if (preparedFile.size <= 0 || preparedFile.size > MAX_ANNOUNCEMENT_ATTACHMENT_BYTES) {
       onNotify('Ukuran lampiran surat resmi maksimal 3 MB.', true);
       return;
     }
@@ -104,14 +136,48 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         onReady({
-          fileName: file.name,
-          mimeType,
-          sizeBytes: file.size,
+          fileName: preparedFile.name,
+          mimeType: finalMime,
+          sizeBytes: preparedFile.size,
           dataBase64: reader.result,
         });
       }
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(preparedFile);
+  };
+
+  const handleApplyTemplate = (letter: GeneratedAnnouncementLetter) => {
+    setAnnTitle(letter.title);
+    setAnnContent(letter.content);
+    setAnnLetterNumber(letter.letterNumber);
+    setAnnUrgency(letter.urgency);
+    setAnnRecipient(letter.recipient);
+    setAnnImportant(letter.isImportant);
+    setAnnAttachmentUpload(null);
+    setShowAddForm(true);
+    onNotify('Draf surat resmi dari template berhasil diisi ke formulir. Silakan periksa sebelum menerbitkan.');
+  };
+
+  const handlePublishTemplateDirect = async (letter: GeneratedAnnouncementLetter) => {
+    try {
+      await apiRequest('/api/admin/announcements', {
+        method: 'POST',
+        token,
+        body: {
+          title: letter.title,
+          content: letter.content,
+          isImportant: letter.isImportant,
+          letterNumber: letter.letterNumber,
+          letterUrgency: letter.urgency,
+          recipient: letter.recipient,
+        },
+      });
+      await onRefresh();
+      onNotify('Surat pengumuman dari template berhasil diterbitkan.');
+    } catch (err) {
+      onNotify(err instanceof ApiError ? err.message : 'Gagal menerbitkan surat dari template.', true);
+      throw err;
+    }
   };
 
   const handleAddAnnouncement = async (e: React.FormEvent) => {
@@ -286,9 +352,9 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Header & Toolbar */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="min-w-0">
             <h3 className="font-heading font-bold text-base text-ocean">
               Pengumuman &amp; Surat Resmi ({announcements.length})
             </h3>
@@ -296,21 +362,41 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
               Pengumuman urutan #1 otomatis tampil di Papan Pengumuman Hero. Gunakan tombol panah atau Pin untuk mengatur prioritas.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-bantan hover:bg-ocean text-white text-xs font-bold whitespace-nowrap cursor-pointer self-start sm:self-center"
-          >
-            {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{showAddForm ? 'Tutup Form Baru' : 'Buat Pengumuman'}</span>
-          </button>
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 self-start lg:self-center shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowTemplateModal(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E9EFF6] hover:bg-blue-100 text-ocean ring-1 ring-ocean/[0.08] text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-bantan" />
+              <span>Buat dari Template Instan</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-bantan hover:bg-ocean text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+              <span>{showAddForm ? 'Tutup Form Baru' : 'Buat Pengumuman'}</span>
+            </button>
+          </div>
         </div>
+
+        <AnnouncementTemplateModal
+          open={showTemplateModal}
+          onClose={() => setShowTemplateModal(false)}
+          schoolName={draft.schoolName}
+          academicYear={draft.spmbAcademicYear}
+          nextSequence={announcements.length + 1}
+          onApplyToForm={handleApplyTemplate}
+          onPublishDirect={handlePublishTemplateDirect}
+        />
 
         {/* Add Form */}
         {showAddForm && (
           <form
             onSubmit={handleAddAnnouncement}
-            className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3"
+            className="rounded-xl bg-[#F3F6FA] p-4 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-ocean">Terbitkan Pengumuman / Surat Edaran</div>
@@ -410,7 +496,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
             </div>
 
             {annAttachmentUpload && (
-              <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-500/[0.08] px-3 py-2 text-xs">
                 <div className="flex items-center gap-1.5 min-w-0 text-leaf font-semibold">
                   <Paperclip className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{annAttachmentUpload.fileName}</span>
@@ -467,7 +553,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
         </div>
 
         {/* List */}
-        <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+        <div className="divide-y divide-ocean/[0.06] bg-[#F3F6FA]/70 rounded-xl overflow-hidden">
           {filteredAnnouncements.length === 0 ? (
             <div className="py-10 text-center text-xs text-slate-500">
               Tidak ada pengumuman yang sesuai pencarian.
@@ -537,7 +623,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
 
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-end lg:self-center">
                     {!isFiltered && (
-                      <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 mr-1">
+                      <div className="inline-flex items-center rounded-lg bg-[#F3F6FA] p-0.5 mr-1">
                         <button
                           type="button"
                           disabled={isFirst || Boolean(movingId) || Boolean(pinningId)}
@@ -651,9 +737,9 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
             <form
               onSubmit={handleSaveEdit}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 space-y-4 shadow-2xl"
+              className="max-w-xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] p-6 space-y-4 shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center justify-between border-b border-ocean/[0.06] pb-3">
                 <div>
                   <h3 className="font-heading font-bold text-base text-ocean">
                     Edit Pengumuman &amp; Format Surat Resmi
@@ -723,7 +809,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
                   </label>
                 </div>
 
-                <div className="pt-3 border-t border-slate-200 space-y-3">
+                <div className="pt-3 border-t border-ocean/[0.06] space-y-3">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Detail Surat Resmi &amp; Lampiran (Opsional)
                   </div>
@@ -786,7 +872,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
                       Lampiran Surat Resmi Lengkap (PDF / JPG / PNG · Maks. 3 MB)
                     </div>
                     {editAnnAttachmentUpload ? (
-                      <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-500/[0.08] px-3 py-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 text-leaf font-semibold truncate">
                           <FileText className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">
@@ -802,7 +888,7 @@ export const CmsAnnouncementsTab: React.FC<CmsAnnouncementsTabProps> = ({
                         </button>
                       </div>
                     ) : editingAnn.attachment && !editAnnRemoveAttachment ? (
-                      <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-[#F3F6FA] px-3 py-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 text-ocean font-semibold truncate">
                           <Paperclip className="w-3.5 h-3.5 text-bantan shrink-0" />
                           <span className="truncate">

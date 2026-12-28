@@ -56,6 +56,8 @@ export interface SiteSettings {
     showSpmbBanner: boolean;
   };
   sectionOrder?: LandingSectionKey[];
+  showPantunCorner?: boolean;
+  featuredPantun?: string;
 }
 
 export interface PublicBootstrapPayload {

@@ -36,7 +36,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+    <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h3 className="font-heading font-bold text-base text-ocean">
@@ -69,7 +69,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
       </div>
 
       {/* Fixed Top Hero Notice Bar Toggle */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-xl bg-[#F3F6FA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="text-xs text-slate-500">
             <span className="font-semibold text-ocean">Posisi Tetap di Hero</span>
@@ -97,7 +97,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
           }
           className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             draft.sections.showAnnouncementBar
-              ? 'bg-emerald-50 border border-emerald-200 text-leaf'
+              ? 'bg-emerald-500/[0.08] text-leaf'
               : 'bg-white border border-slate-300 text-slate-600'
           }`}
         >
@@ -116,7 +116,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
       </div>
 
       {/* Ordered Draggable-Free Accessible List */}
-      <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+      <div className="divide-y divide-ocean/[0.06] bg-[#F3F6FA]/70 rounded-xl overflow-hidden">
         {orderedKeys.map((key, idx) => {
           const meta = LANDING_SECTION_META[key];
           const enabled = draft.sections[key];
@@ -140,7 +140,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
               </div>
 
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <div className="inline-flex items-center rounded-lg bg-[#F3F6FA] p-0.5">
                   <button
                     type="button"
                     disabled={idx === 0}
@@ -173,7 +173,7 @@ export const CmsSectionLayoutTab: React.FC<CmsSectionLayoutTabProps> = ({
                   }
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                     enabled
-                      ? 'bg-emerald-50 border border-emerald-200 text-leaf'
+                      ? 'bg-emerald-500/[0.08] text-leaf'
                       : 'bg-white border border-slate-300 text-slate-600'
                   }`}
                 >

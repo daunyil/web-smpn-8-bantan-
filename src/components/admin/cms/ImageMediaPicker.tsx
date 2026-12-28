@@ -7,6 +7,7 @@ import {
   CMS_PRESET_MEDIA_ASSETS,
   MAX_CMS_IMAGE_BYTES,
 } from '../../../lib/cmsStudio';
+import { compressImageFile, formatBytesCompact } from '../../../lib/imageCompressor';
 
 interface ImageMediaPickerProps {
   id: string;
@@ -31,6 +32,8 @@ export const ImageMediaPicker: React.FC<ImageMediaPickerProps> = ({
 }) => {
   const [urlInput, setUrlInput] = useState(value.startsWith('http') ? value : '');
   const [showLibraryModal, setShowLibraryModal] = useState(false);
+  const [compressing, setCompressing] = useState(false);
+  const [compressNote, setCompressNote] = useState('');
 
   useEffect(() => {
     if (value.startsWith('http')) {
@@ -47,24 +50,41 @@ export const ImageMediaPicker: React.FC<ImageMediaPickerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [showLibraryModal]);
 
-  const handleFileChange = (file: File | null) => {
+  const handleFileChange = async (file: File | null) => {
     if (!file) return;
-    if (!ALLOWED_CMS_IMAGE_MIMES.includes(file.type.toLowerCase())) {
+    const rawMime = file.type.toLowerCase();
+    const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+    if (!ALLOWED_CMS_IMAGE_MIMES.includes(mime)) {
       onError('Format gambar harus JPG, PNG, atau WebP.');
       return;
     }
-    if (file.size > MAX_CMS_IMAGE_BYTES) {
-      onError('Ukuran file gambar melebihi batas maksimal 2 MB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onChange(reader.result);
-        onError('');
+
+    setCompressing(true);
+    setCompressNote('');
+    try {
+      const processed = await compressImageFile(file, { maxWidth: 1280, quality: 0.82 });
+      if (processed.size > MAX_CMS_IMAGE_BYTES) {
+        onError(
+          `Ukuran foto masih ${formatBytesCompact(processed.size)} (maks. 2 MB). Pilih gambar lebih kecil.`
+        );
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          onChange(reader.result);
+          onError('');
+          if (processed !== file && processed.size < file.size) {
+            setCompressNote(
+              `Dikompres otomatis: ${formatBytesCompact(file.size)} → ${formatBytesCompact(processed.size)}`
+            );
+          }
+        }
+      };
+      reader.readAsDataURL(processed);
+    } finally {
+      setCompressing(false);
+    }
   };
 
   return (
@@ -86,20 +106,25 @@ export const ImageMediaPicker: React.FC<ImageMediaPickerProps> = ({
           )}
           <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-bantan text-bantan hover:bg-blue-50 text-xs font-semibold whitespace-nowrap cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
-            <span>Unggah (Maks. 2 MB)</span>
+            <span>{compressing ? 'Mengompres foto...' : 'Unggah (Auto-Kompres)'}</span>
             <input
               id={id}
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              disabled={compressing}
               className="sr-only"
               onChange={(e) => {
-                handleFileChange(e.target.files?.[0] || null);
+                void handleFileChange(e.target.files?.[0] || null);
                 e.target.value = '';
               }}
             />
           </label>
         </div>
       </div>
+
+      {compressNote && (
+        <div className="text-[11px] font-medium text-leaf">{compressNote}</div>
+      )}
 
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {presets.map((preset) => {
@@ -174,7 +199,7 @@ export const ImageMediaPicker: React.FC<ImageMediaPickerProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-white shadow-2xl flex flex-col overflow-hidden"
+              className="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] shadow-2xl flex flex-col overflow-hidden"
             >
               <div className="px-5 py-4 bg-ocean text-white flex items-center justify-between gap-3 shrink-0">
                 <div>

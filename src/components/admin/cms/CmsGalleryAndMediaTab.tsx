@@ -170,7 +170,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
+    <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5">
       {/* Header + Inner Mode Switch */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
@@ -182,7 +182,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 shrink-0 self-start sm:self-center">
+        <div className="inline-flex rounded-lg bg-[#F3F6FA] p-1 shrink-0 self-start sm:self-center">
           <button
             type="button"
             onClick={() => setInnerTab('gallery')}
@@ -249,7 +249,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
           {showAddForm && (
             <form
               onSubmit={handleAdd}
-              className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3"
+              className="rounded-xl bg-[#F3F6FA] p-4 space-y-3"
             >
               <div className="text-xs font-bold text-ocean">Tambah Foto Dokumentasi Baru</div>
               <div className="grid sm:grid-cols-3 gap-2.5">
@@ -308,7 +308,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
               {filteredGallery.map((g) => (
                 <div
                   key={g.id}
-                  className="rounded-xl border border-slate-200 overflow-hidden bg-white flex flex-col"
+                  className="rounded-xl overflow-hidden bg-[#F3F6FA] ring-1 ring-ocean/[0.05] flex flex-col"
                 >
                   <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
                     <img
@@ -406,7 +406,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
             {filteredMedia.map((asset) => (
               <div
                 key={asset.id}
-                className="rounded-xl border border-slate-200 overflow-hidden bg-white flex flex-col"
+                className="rounded-xl overflow-hidden bg-[#F3F6FA] ring-1 ring-ocean/[0.05] flex flex-col"
               >
                 <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
                   <img
@@ -481,9 +481,9 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
             <form
               onSubmit={handleSaveEdit}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 space-y-4 shadow-2xl"
+              className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] p-6 space-y-4 shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center justify-between border-b border-ocean/[0.06] pb-3">
                 <h3 className="font-heading font-bold text-base text-ocean">
                   Edit Foto Galeri
                 </h3>
@@ -593,7 +593,7 @@ export const CmsGalleryAndMediaTab: React.FC<CmsGalleryAndMediaTabProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl rounded-2xl bg-white overflow-hidden shadow-2xl"
+              className="w-full max-w-2xl rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] overflow-hidden shadow-2xl"
             >
               <div className="px-5 py-3.5 bg-ocean text-white flex items-center justify-between gap-3">
                 <div className="min-w-0">

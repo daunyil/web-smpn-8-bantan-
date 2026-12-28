@@ -47,8 +47,8 @@ export const LANDING_SECTION_META: Record<LandingSectionKey, LandingSectionMeta>
   },
   showHighlights: {
     key: 'showHighlights',
-    label: 'Keunggulan & Kubuku',
-    desc: 'Sorotan lingkungan belajar, rombel ideal, dan Perpustakaan Digital Kubuku.',
+    label: 'Keunggulan & Buku Digital (SIBI)',
+    desc: 'Sorotan lingkungan belajar, rombel ideal, dan Perpustakaan Digital SIBI Kemendikdasmen.',
     anchorId: 'keunggulan',
   },
   showTeachers: {
@@ -293,7 +293,7 @@ export function computePortalHealthChecks(params: {
       id: 'contact',
       label: contactOk && urlsOk ? 'Kontak & Tautan Lengkap' : 'Lengkapi Kontak / Tautan',
       status: contactOk && urlsOk ? 'ok' : 'warn',
-      detail: contactOk && urlsOk ? 'WA, email, peta, SPMB & Kubuku valid' : 'Periksa URL peta, SPMB, atau Kubuku',
+      detail: contactOk && urlsOk ? 'WA, email, peta, SPMB & SIBI valid' : 'Periksa URL peta, SPMB, atau SIBI',
       targetTab: 'spmb',
     },
   ];
@@ -421,7 +421,7 @@ export function searchAdminQuickItems(params: {
       { key: 'pengumuman', title: 'CMS: Pengumuman & Surat Resmi', subtitle: 'Terbitkan, edit, urutkan & lampiran PDF', kw: 'pengumuman surat edaran lampiran pdf' },
       { key: 'galeri', title: 'CMS: Galeri & Pustaka Media', subtitle: 'Edit foto galeri & kelola aset terpusat', kw: 'galeri foto gambar media pustaka' },
       { key: 'seksi', title: 'CMS: Tata Letak & Urutan Seksi', subtitle: 'Naik/turunkan urutan & tampil/sembunyi blok', kw: 'seksi layout urutan susunan beranda' },
-      { key: 'spmb', title: 'CMS: SPMB & Kontak Sekolah', subtitle: 'Mode SPMB, Disdik, Kubuku, WA & Peta', kw: 'spmb kontak whatsapp email maps kubuku' },
+      { key: 'spmb', title: 'CMS: SPMB & Kontak Sekolah', subtitle: 'Mode SPMB, Disdik, SIBI, WA & Peta', kw: 'spmb kontak whatsapp email maps sibi buku digital' },
       { key: 'riwayat', title: 'CMS: Riwayat Versi (Undo/Restore)', subtitle: 'Lihat snapshot & pulihkan pengaturan lama', kw: 'riwayat versi undo restore backup rollback' },
     ];
     for (const s of cmsShortcuts) {

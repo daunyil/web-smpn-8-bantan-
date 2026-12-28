@@ -69,6 +69,7 @@ interface CmsWorkspaceProps {
   cmsRevisions: CmsRevision[];
   requestedSubTab?: { tab: CmsSubTab; seq: number } | null;
   previewSignal?: number;
+  openTemplateSignal?: number;
   onDirtyChange?: (dirty: boolean) => void;
   onRefresh: () => Promise<void>;
 }
@@ -89,6 +90,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
   cmsRevisions,
   requestedSubTab,
   previewSignal,
+  openTemplateSignal,
   onDirtyChange,
   onRefresh,
 }) => {
@@ -341,7 +343,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
     {
       id: 'spmb',
       label: 'SPMB & Kontak',
-      shortDesc: 'Disdik, Kubuku, WA',
+      shortDesc: 'Disdik, SIBI, WA',
       icon: <Link2 className="w-4 h-4" />,
     },
     {
@@ -356,7 +358,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
   return (
     <div className={`space-y-5 ${isDirty ? 'pb-24' : 'pb-6'}`}>
       {/* Header Studio CMS */}
-      <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-heading font-bold text-base sm:text-lg text-ocean">
@@ -439,7 +441,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
 
       {/* Recoverable Local Draft Banner */}
       {recoverableDraft && !isDirty && (
-        <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl bg-amber-500/[0.10] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs text-amber-900">
             <span className="font-bold">Draf Lokal Terdeteksi:</span> Ada perubahan yang belum sempat disimpan ke server pada{' '}
             <span className="font-mono">
@@ -480,7 +482,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
         {/* Compact Left Sub-Nav (Desktop) / Horizontal Scroll Strip (Mobile) */}
         <aside
           aria-label="Menu Studio CMS"
-          className="min-w-0 w-full rounded-xl bg-white border border-slate-200 p-2 lg:sticky lg:top-22"
+          className="min-w-0 w-full rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-2 lg:sticky lg:top-22"
         >
           <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible max-w-full">
             {navItems.map((item) => {
@@ -574,6 +576,7 @@ export const CmsWorkspace: React.FC<CmsWorkspaceProps> = ({
               draft={draft}
               announcements={announcements}
               principalPublicNip={principalPublicNip}
+              openTemplateSignal={openTemplateSignal}
               onRefresh={onRefresh}
               onNotify={notify}
             />

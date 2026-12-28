@@ -32,7 +32,7 @@ export const CmsRevisionsTab: React.FC<CmsRevisionsTabProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+    <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-4">
       <div className="border-b border-slate-100 pb-3">
         <h3 className="font-heading font-bold text-base text-ocean">
           Riwayat Versi &amp; Pemulihan CMS ({revisions.length} Snapshot)
@@ -51,7 +51,7 @@ export const CmsRevisionsTab: React.FC<CmsRevisionsTabProps> = ({
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+        <div className="divide-y divide-ocean/[0.06] bg-[#F3F6FA]/70 rounded-xl overflow-hidden">
           {revisions.map((rev, idx) => {
             const diffVsNow = diffSiteSettings(currentSettings, rev.snapshot);
             const isExpanded = expandedId === rev.id;
@@ -129,7 +129,7 @@ export const CmsRevisionsTab: React.FC<CmsRevisionsTabProps> = ({
                 </div>
 
                 {isExpanded && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 grid sm:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-lg bg-[#F3F6FA] p-3.5 grid sm:grid-cols-2 gap-3 text-xs">
                     <div>
                       <div className="text-slate-500">Judul Hero (Snapshot)</div>
                       <div className="font-semibold text-ocean mt-0.5">

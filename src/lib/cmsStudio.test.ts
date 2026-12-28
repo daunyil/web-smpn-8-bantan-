@@ -35,7 +35,7 @@ function makeSettings(overrides: Partial<SiteSettings> = {}): SiteSettings {
     address: 'Jl. Pendidikan, Bantan',
     mapsUrl: 'https://maps.google.com/?q=bantan',
     spmbPortalUrl: 'https://spmb.bengkaliskab.go.id',
-    kubukuUrl: 'https://kubuku.id',
+    kubukuUrl: 'https://buku.kemendikdasmen.go.id/katalog',
     spmbMode: 'DUAL',
     spmbAcademicYear: '2026/2027',
     activeSemester: 'Ganjil',

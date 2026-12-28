@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Calendar,
@@ -6,6 +7,7 @@ import {
   CopyPlus,
   Edit3,
   Megaphone,
+  MoreHorizontal,
   Pin,
   Plus,
   RotateCcw,
@@ -109,7 +111,7 @@ const QUICK_EVENT_TEMPLATES: EventTemplateSpec[] = [
       title: `Masa Pengenalan Lingkungan Sekolah (MPLS) ${ay}`,
       location: 'Halaman & Aula SMPN 8 Bantan',
       description:
-        'Pengenalan lingkungan sekolah, tata tertib, perpustakaan digital Kubuku, dan ekstrakurikuler untuk siswa baru kelas VII.',
+        'Pengenalan lingkungan sekolah, tata tertib, Perpustakaan Digital (SIBI), dan ekstrakurikuler untuk siswa baru kelas VII.',
     }),
   },
   {
@@ -158,6 +160,61 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
   const [rolloverBusy, setRolloverBusy] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [editingEvent, setEditingEvent] = useState<SchoolEvent | null>(null);
+  const [menuState, setMenuState] = useState<{
+    eventId: string;
+    top: number;
+    left: number;
+    openUp: boolean;
+  } | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuState) return;
+    const closeMenu = () => {
+      setMenuState(null);
+      setConfirmDeleteId(null);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (menuRef.current && target && menuRef.current.contains(target)) return;
+      if (
+        target instanceof Element &&
+        target.closest(`[data-event-menu-trigger="${menuState.eventId}"]`)
+      ) {
+        return;
+      }
+      closeMenu();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMenu();
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', closeMenu, true);
+    window.addEventListener('resize', closeMenu);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', closeMenu, true);
+      window.removeEventListener('resize', closeMenu);
+    };
+  }, [menuState]);
+
+  const toggleEventMenu = (eventId: string, triggerEl: HTMLButtonElement) => {
+    if (menuState?.eventId === eventId) {
+      setMenuState(null);
+      setConfirmDeleteId(null);
+      return;
+    }
+    const rect = triggerEl.getBoundingClientRect();
+    const menuWidth = 236;
+    const estimatedHeight = 200;
+    const openUp = window.innerHeight - rect.bottom < estimatedHeight && rect.top > estimatedHeight;
+    const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+    const top = openUp ? rect.top - 6 : rect.bottom + 6;
+    setConfirmDeleteId(null);
+    setMenuState({ eventId, top, left, openUp });
+  };
 
   // New event form state
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -439,9 +496,9 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
       {/* 1. PEMBARUAN TAHUNAN & SEMESTER AKTIF */}
       <form
         onSubmit={onSaveSettings}
-        className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5"
+        className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-5"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-ocean/[0.06] pb-4">
           <div>
             <h3 className="font-heading font-bold text-base text-ocean">
               Pembaruan Tahunan & Semester Aktif
@@ -480,7 +537,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
             <div
               role="group"
               aria-label="Pilih semester berjalan"
-              className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200"
+              className="grid grid-cols-2 gap-1 p-1 bg-[#E9EFF6] rounded-lg"
             >
               {(['Ganjil', 'Genap'] as const).map((sem) => {
                 const active = (draft.activeSemester || 'Ganjil') === sem;
@@ -492,7 +549,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
                     onClick={() => setDraft({ ...draft, activeSemester: sem })}
                     className={`py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-white text-ocean shadow-xs'
+                        ? 'bg-[#FAFBFD] text-ocean shadow-xs'
                         : 'text-slate-600 hover:text-ocean'
                     }`}
                   >
@@ -549,7 +606,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pt-3 border-t border-ocean/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-700">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
@@ -605,15 +662,15 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
       </form>
 
       {/* 2. PENGELOLA AGENDA & EVENT SEKOLAH */}
-      <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-slate-200 space-y-4">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-ocean/[0.06] space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <h3 className="font-heading font-bold text-base text-ocean">
                 Agenda & Event Sekolah ({events.length})
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Event yang disematkan tampil langsung di halaman utama. Gunakan template cepat atau tombol <strong className="text-ocean">+1 Thn</strong> untuk agenda rutin tahunan.
+                Event yang disematkan tampil langsung di halaman utama. Gunakan template cepat atau menu <strong className="text-ocean">⋯ → Duplikat +1 Tahun</strong> untuk agenda rutin tahunan.
               </p>
             </div>
 
@@ -686,7 +743,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
                 key={tpl.label}
                 type="button"
                 onClick={() => handleApplyTemplate(tpl)}
-                className="px-2.5 py-1.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-bantan/40 hover:text-bantan text-xs font-medium text-slate-700 whitespace-nowrap transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-md bg-[#E9EFF6]/70 hover:bg-blue-50 hover:text-bantan text-xs font-medium text-slate-700 whitespace-nowrap transition-colors cursor-pointer"
               >
                 + {tpl.label}
               </button>
@@ -698,7 +755,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
         {showCreateForm && (
           <form
             onSubmit={handleCreateEvent}
-            className="p-5 sm:p-6 bg-slate-50/80 border-b border-slate-200 space-y-4"
+            className="p-5 sm:p-6 bg-[#F3F6FA] border-b border-ocean/[0.06] space-y-4"
           >
             <div className="flex items-center justify-between">
               <h4 className="font-heading font-bold text-sm text-ocean">
@@ -841,14 +898,14 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
                 <th className="py-2.5 px-4 whitespace-nowrap">Tanggal</th>
                 <th className="py-2.5 px-4">Agenda & Lokasi</th>
                 <th className="py-2.5 px-4 whitespace-nowrap">Siklus</th>
-                <th className="py-2.5 px-4 text-right whitespace-nowrap">Aksi Cepat</th>
+                <th className="py-2.5 px-4 text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-ocean/[0.06]">
               {filteredEvents.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="py-8 text-center text-slate-500 text-sm">
@@ -859,7 +916,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
                 filteredEvents.map((ev) => {
                   const dateParts = formatEventDateParts(ev.startDate, ev.endDate);
                   return (
-                    <tr key={ev.id} className="hover:bg-slate-50/70">
+                    <tr key={ev.id} className="hover:bg-[#F3F6FA]/70 transition-colors">
                       <td className="py-3 px-4 whitespace-nowrap align-top">
                         <div className="font-mono text-xs font-bold text-ocean tabular-nums">
                           {dateParts.rangeLabel}
@@ -887,73 +944,31 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
                         </div>
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap align-top">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePinEvent(ev)}
-                            title={ev.isPinned ? 'Lepas dari sorotan beranda' : 'Sematkan ke beranda'}
-                            aria-label={`${ev.isPinned ? 'Lepas sematan' : 'Sematkan'} ${ev.title}`}
-                            className={`p-1.5 rounded-md cursor-pointer ${
-                              ev.isPinned
-                                ? 'text-bantan bg-blue-50'
-                                : 'text-slate-400 hover:text-bantan hover:bg-blue-50'
-                            }`}
-                          >
-                            <Pin className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDuplicateNextYear(ev)}
-                            title="Duplikat agenda ke +1 tahun ajaran berikutnya"
-                            aria-label={`Duplikat ${ev.title} ke tahun berikutnya`}
-                            className="px-2 py-1 rounded-md border border-slate-200 hover:border-bantan text-[11px] font-mono font-bold text-ocean hover:text-bantan cursor-pointer"
-                          >
-                            +1 Thn
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handlePromoteEventToAnnouncement(ev)}
-                            title="Terbitkan ke Papan Pengumuman Utama Hero"
-                            aria-label={`Terbitkan ${ev.title} ke Pengumuman Hero`}
-                            className="p-1.5 rounded-md text-slate-500 hover:text-bantan hover:bg-blue-50 cursor-pointer"
-                          >
-                            <Megaphone className="w-4 h-4" />
-                          </button>
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setEditingEvent(ev)}
                             aria-label={`Edit agenda ${ev.title}`}
-                            className="p-1.5 rounded-md text-slate-500 hover:text-bantan hover:bg-blue-50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-[#FAFBFD] hover:border-bantan hover:text-bantan text-xs font-semibold text-ocean cursor-pointer transition-colors"
                           >
-                            <Edit3 className="w-4 h-4" />
+                            <Edit3 className="w-3.5 h-3.5" />
+                            <span>Edit</span>
                           </button>
-                          {confirmDeleteId === ev.id ? (
-                            <div className="inline-flex items-center gap-1 ml-1">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteEvent(ev.id)}
-                                className="px-2 py-1 rounded bg-crimson text-white text-[11px] font-bold cursor-pointer"
-                              >
-                                Yakin?
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1 rounded border border-slate-300 text-slate-600 text-[11px] font-semibold cursor-pointer"
-                              >
-                                Batal
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(ev.id)}
-                              aria-label={`Hapus agenda ${ev.title}`}
-                              className="p-1.5 rounded-md text-slate-400 hover:text-crimson hover:bg-red-50 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            data-event-menu-trigger={ev.id}
+                            aria-haspopup="menu"
+                            aria-expanded={menuState?.eventId === ev.id}
+                            aria-label={`Aksi lainnya untuk ${ev.title}`}
+                            onClick={(e) => toggleEventMenu(ev.id, e.currentTarget)}
+                            className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                              menuState?.eventId === ev.id
+                                ? 'bg-[#E9EFF6] text-ocean'
+                                : 'text-slate-500 hover:bg-[#E9EFF6] hover:text-ocean'
+                            }`}
+                          >
+                            <MoreHorizontal className="w-4 h-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -966,8 +981,8 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
       </div>
 
       {/* 3. PENGUMUMAN UTAMA HERO — PIN & URUTKAN CEPAT */}
-      <div className="rounded-xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ocean/[0.06] pb-3">
           <div>
             <h3 className="font-heading font-bold text-base text-ocean">
               Urutan Papan Pengumuman Resmi di Hero ({announcements.length})
@@ -986,7 +1001,7 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
           </button>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-ocean/[0.06]">
           {announcements.length === 0 ? (
             <p className="py-4 text-xs text-slate-500">
               Belum ada pengumuman aktif. Tambahkan melalui menu Pengumuman & Galeri atau terbitkan langsung dari daftar event di atas.
@@ -1036,9 +1051,9 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
           <form
             onSubmit={handleSaveEditEvent}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-lg w-full rounded-2xl bg-white p-6 space-y-4 shadow-2xl"
+            className="max-w-lg w-full rounded-2xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="flex items-center justify-between border-b border-ocean/[0.06] pb-3">
               <h3 className="font-heading font-bold text-base text-ocean">
                 Edit Agenda & Event Sekolah
               </h3>
@@ -1201,6 +1216,104 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
           </form>
         </div>
       )}
+
+      {/* Portal Overflow Dropdown Menu for Agenda Row Actions */}
+      {menuState &&
+        typeof document !== 'undefined' &&
+        (() => {
+          const targetEv = events.find((e) => e.id === menuState.eventId);
+          if (!targetEv) return null;
+          return createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={`Menu aksi agenda ${targetEv.title}`}
+              style={{
+                position: 'fixed',
+                left: menuState.left,
+                top: menuState.top,
+                transform: menuState.openUp ? 'translateY(-100%)' : undefined,
+                width: 236,
+              }}
+              className="z-[90] rounded-xl bg-[#FAFBFD] shadow-xl shadow-ocean/15 ring-1 ring-ocean/[0.08] py-1.5 text-xs"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuState(null);
+                  handleTogglePinEvent(targetEv);
+                }}
+                className="w-full px-3 py-2 flex items-center gap-2.5 text-left text-ocean hover:bg-[#E9EFF6] font-medium cursor-pointer"
+              >
+                <Pin className={`w-3.5 h-3.5 shrink-0 ${targetEv.isPinned ? 'text-bantan' : 'text-slate-400'}`} />
+                <span>{targetEv.isPinned ? 'Lepas Sematan Beranda' : 'Sematkan ke Beranda'}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuState(null);
+                  handleDuplicateNextYear(targetEv);
+                }}
+                className="w-full px-3 py-2 flex items-center gap-2.5 text-left text-ocean hover:bg-[#E9EFF6] font-medium cursor-pointer"
+              >
+                <CopyPlus className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                <span>Duplikat +1 Tahun</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuState(null);
+                  handlePromoteEventToAnnouncement(targetEv);
+                }}
+                className="w-full px-3 py-2 flex items-center gap-2.5 text-left text-ocean hover:bg-[#E9EFF6] font-medium cursor-pointer"
+              >
+                <Megaphone className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                <span>Terbitkan ke Pengumuman Hero</span>
+              </button>
+
+              <div className="my-1 border-t border-ocean/[0.08]" />
+
+              {confirmDeleteId === targetEv.id ? (
+                <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-crimson">Hapus agenda?</span>
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuState(null);
+                        handleDeleteEvent(targetEv.id);
+                      }}
+                      className="px-2 py-1 rounded-md bg-crimson text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Ya
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2 py-1 rounded-md border border-slate-300 text-slate-600 text-[11px] font-semibold cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => setConfirmDeleteId(targetEv.id)}
+                  className="w-full px-3 py-2 flex items-center gap-2.5 text-left text-crimson hover:bg-red-50/80 font-semibold cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Hapus Agenda</span>
+                </button>
+              )}
+            </div>,
+            document.body
+          );
+        })()}
     </div>
   );
 };

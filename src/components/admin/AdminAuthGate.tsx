@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { apiRequest, ApiError } from '../../lib/api';
 import type { StaffRole } from '../../types';
 
@@ -31,6 +31,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
   // Login form state
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -98,8 +99,8 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
   };
 
   return (
-    <main className="pt-24 pb-20 bg-slate-50 min-h-screen flex items-center justify-center px-4">
-      <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 p-7 sm:p-9 space-y-6 shadow-sm">
+    <main className="pt-24 pb-20 bg-[#E9EFF6] min-h-screen flex items-center justify-center px-4">
+      <div className="max-w-md w-full rounded-2xl bg-[#FAFBFD] shadow-md shadow-ocean/[0.06] ring-1 ring-ocean/[0.06] p-7 sm:p-9 space-y-6">
         <div className="flex items-center gap-3">
           <img
             src="/assets/aistudio/image_1eeadee5.png"
@@ -121,7 +122,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
           <div className="py-8 text-center text-sm text-slate-500">Memeriksa keamanan sesi...</div>
         ) : !adminClaimed ? (
           <form onSubmit={handleClaimSubmit} className="space-y-4">
-            <div className="rounded-xl bg-blue-50 border border-blue-200 p-4 space-y-1">
+            <div className="rounded-xl bg-[#E9EFF6]/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold text-bantan">
                 <KeyRound className="w-4 h-4" />
                 <span>Aktivasi Perdana Super Admin</span>
@@ -134,7 +135,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
             {error && (
               <div
                 role="alert"
-                className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start gap-2 text-xs text-crimson"
+                className="rounded-lg bg-crimson/[0.08] p-3 flex items-start gap-2 text-xs text-crimson"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
@@ -209,7 +210,7 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
             {error && (
               <div
                 role="alert"
-                className="rounded-lg bg-red-50 border border-red-200 p-3 flex items-start gap-2 text-xs text-crimson"
+                className="rounded-lg bg-crimson/[0.08] p-3 flex items-start gap-2 text-xs text-crimson"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
@@ -235,29 +236,44 @@ export const AdminAuthGate: React.FC<AdminAuthGateProps> = ({ onAuthenticated, o
               <label htmlFor="login-pass" className="block text-xs font-semibold text-ocean mb-1">
                 Kata Sandi
               </label>
-              <input
-                id="login-pass"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan kata sandi"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-bantan"
-              />
+              <div className="relative">
+                <input
+                  id="login-pass"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:border-bantan focus:ring-2 focus:ring-bantan/15"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-ocean cursor-pointer focus-visible:outline-none focus-visible:text-bantan"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-lg bg-ocean hover:bg-bantan disabled:opacity-60 text-white font-heading font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-lg bg-ocean hover:bg-bantan disabled:opacity-60 text-white font-heading font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <Lock className="w-4 h-4" />
               <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}</span>
             </button>
+
+            <p className="text-center text-xs text-slate-500 pt-0.5">
+              Lupa kata sandi? Hubungi Operator atau Super Admin sekolah.
+            </p>
           </form>
         )}
 
-        <div className="pt-3 border-t border-slate-100 text-center">
+        <div className="pt-3 border-t border-ocean/[0.06] text-center">
           <button
             type="button"
             onClick={onBackHome}

@@ -27,7 +27,7 @@
       },
       {
         "title": "Literasi & Adaptasi Digital",
-        "description": "Mendorong kebiasaan membaca melalui perpustakaan digital Kubuku dan pemanfaatan teknologi informasi secara bijak."
+        "description": "Mendorong kebiasaan membaca melalui perpustakaan digital SIBI Kemendikdasmen dan pemanfaatan teknologi informasi secara bijak."
       },
       {
         "title": "Sinergi Orang Tua & Transparansi",
@@ -39,7 +39,7 @@
     "address": "Jl. Parit Tengah, Desa Muntai, Kec. Bantan, Kab. Bengkalis, Prov. Riau 28763",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SMPN+8+Bantan+Desa+Muntai+Bengkalis",
     "spmbPortalUrl": "https://spmb.bengkaliskab.go.id/ppdb_disdik/kelulusan_ppdb",
-    "kubukuUrl": "https://play.google.com/store/search?q=SMPN+8+BANTAN+Kubuku&c=apps",
+    "kubukuUrl": "https://buku.kemendikdasmen.go.id/katalog",
     "spmbMode": "DUAL",
     "spmbAcademicYear": "2026/2027",
     "spmbScheduleText": "Gelombang I: 1 Juni – 25 Juni 2026 · Pengumuman: 30 Juni 2026 · Daftar Ulang: 1 – 4 Juli 2026",
@@ -57,7 +57,17 @@
     },
     "teachersGroupPhoto": "/src/assets/images/majelis_guru_bantan_1796806627143.jpg",
     "teachersGroupCaption": "Majelis Guru & Tenaga Kependidikan SMPN 8 Bantan",
-    "activeSemester": "Ganjil"
+    "activeSemester": "Ganjil",
+    "sectionOrder": [
+      "showPrincipal",
+      "showVisionMission",
+      "showHighlights",
+      "showTeachers",
+      "showGallery",
+      "showMading",
+      "showFinancePublic",
+      "showSpmbBanner"
+    ]
   },
   "announcements": [
     {
@@ -1472,5 +1482,6 @@
       "createdAt": "2026-12-01T08:45:00Z",
       "updatedAt": "2026-12-02T10:15:00Z"
     }
-  ]
+  ],
+  "cmsRevisions": []
 }

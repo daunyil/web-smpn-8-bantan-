@@ -1077,7 +1077,7 @@ function createInitialSeed(): DatabaseSchema {
         {
           title: 'Literasi & Adaptasi Digital',
           description:
-            'Mendorong kebiasaan membaca melalui perpustakaan digital Kubuku dan pemanfaatan teknologi informasi secara bijak.',
+            'Mendorong kebiasaan membaca melalui perpustakaan digital SIBI Kemendikdasmen dan pemanfaatan teknologi informasi secara bijak.',
         },
         {
           title: 'Sinergi Orang Tua & Transparansi',
@@ -1090,7 +1090,7 @@ function createInitialSeed(): DatabaseSchema {
       address: 'Jl. Parit Tengah, Desa Muntai, Kec. Bantan, Kab. Bengkalis, Prov. Riau 28763',
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=SMPN+8+Bantan+Desa+Muntai+Bengkalis',
       spmbPortalUrl: 'https://spmb.bengkaliskab.go.id/ppdb_disdik/kelulusan_ppdb',
-      kubukuUrl: 'https://play.google.com/store/search?q=SMPN+8+BANTAN+Kubuku&c=apps',
+      kubukuUrl: 'https://buku.kemendikdasmen.go.id/katalog',
       spmbMode: 'DUAL',
       spmbAcademicYear: '2026/2027',
       activeSemester: 'Ganjil',
