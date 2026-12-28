@@ -245,7 +245,72 @@ export const AdminSpmbPanel: React.FC<AdminSpmbPanelProps> = ({
             Klik Periksa Berkas untuk melihat checklist &amp; verifikasi
           </span>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile-First Stacked Cards (< md) */}
+        <div className="md:hidden divide-y divide-ocean/[0.06]">
+          {filteredSpmb.length === 0 ? (
+            <div className="p-6 text-center text-sm text-slate-500">
+              Tidak ada data pendaftar SPMB yang sesuai filter.
+            </div>
+          ) : (
+            filteredSpmb.map(({ reg, comp }) => (
+              <article key={reg.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[11px] font-semibold text-bantan tabular-nums">
+                      {reg.registrationNumber} · {reg.pathway}
+                    </div>
+                    <h3 className="font-heading font-bold text-sm text-ocean leading-snug mt-0.5">
+                      {reg.studentName}
+                    </h3>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      {reg.originSchool} · <span className="font-mono tabular-nums">NISN {reg.nisn}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold text-right shrink-0 ${getSpmbStatusClass(reg.status)}`}
+                  >
+                    {formatSpmbStatusLabel(reg.status)}
+                  </span>
+                </div>
+
+                <div className="text-xs">
+                  {comp.isComplete ? (
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-leaf">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span className="font-mono tabular-nums">
+                        Berkas Lengkap ({comp.requiredAttached}/{comp.requiredTotal})
+                      </span>
+                    </span>
+                  ) : (
+                    <div className="space-y-0.5">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-crimson">
+                        <XCircle className="w-4 h-4 shrink-0" />
+                        <span className="font-mono tabular-nums">
+                          Berkas Kurang ({comp.requiredAttached}/{comp.requiredTotal})
+                        </span>
+                      </span>
+                      <div className="text-[11px] text-slate-500">
+                        Belum ada: {comp.missingRequiredLabels.join(', ')}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setInspectingId(reg.id)}
+                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-bantan active:bg-ocean text-white text-xs font-bold cursor-pointer"
+                >
+                  <FileSearch className="w-4 h-4" />
+                  <span>Periksa Berkas &amp; Verifikasi</span>
+                </button>
+              </article>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
               <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">

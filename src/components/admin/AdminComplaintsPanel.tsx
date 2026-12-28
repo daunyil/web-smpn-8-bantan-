@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -85,6 +85,14 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ComplaintCategory>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(() => complaints[0]?.id ?? '');
+  const replyPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const handleSelectTicketMobile = (id: string) => {
+    setSelectedId(id);
+    window.setTimeout(() => {
+      replyPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
 
   const [draftStatus, setDraftStatus] = useState<ComplaintStatus>('DIPROSES');
   const [draftResponse, setDraftResponse] = useState('');
@@ -304,11 +312,71 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    <th className="py-3 px-4 lg:py-2.5 lg:px-3">Tiket & Tanggal</th>
+            <>
+              {/* Mobile-First Stacked Ticket Cards (< md) */}
+              <div className="md:hidden divide-y divide-ocean/[0.06]">
+                {filtered.map((item) => {
+                  const isSelected = selectedTicket?.id === item.id;
+                  const meta = STATUS_META[item.status];
+                  return (
+                    <article
+                      key={item.id}
+                      onClick={() => handleSelectTicketMobile(item.id)}
+                      className={`p-4 space-y-2.5 cursor-pointer transition-colors ${
+                        isSelected ? 'bg-blue-50/75' : 'active:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <div className="font-mono text-[11px] font-bold text-ocean tabular-nums">
+                            {item.ticketCode}
+                            <span className="font-sans font-normal text-slate-500">
+                              {' · '}
+                              {formatDateTimeId(item.createdAt)}
+                            </span>
+                          </div>
+                          <h3 className="font-semibold text-sm text-slate-900 leading-snug mt-0.5">
+                            {item.subject}
+                          </h3>
+                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 ${meta.textClass}`}
+                        >
+                          <span className={`w-2 h-2 rounded-full ${meta.dotClass}`} />
+                          <span>{meta.label}</span>
+                        </span>
+                      </div>
+
+                      <div className="text-xs text-slate-500">
+                        {item.category} · {item.isAnonymous ? 'Pelapor Anonim' : item.reporterName} (
+                        {item.reporterRole})
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectTicketMobile(item.id);
+                        }}
+                        className={`w-full min-h-[42px] px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-ocean text-white'
+                            : 'bg-bantan active:bg-ocean text-white'
+                        }`}
+                      >
+                        {isSelected ? 'Lihat / Balas Tiket di Bawah' : 'Tanggapi Tiket'}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Ticket Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      <th className="py-3 px-4 lg:py-2.5 lg:px-3">Tiket & Tanggal</th>
                     <th className="py-3 px-4 lg:py-2.5 lg:px-3">Laporan & Pelapor</th>
                     <th className="py-3 px-4 lg:py-2.5 lg:px-3">Status</th>
                     <th className="py-3 px-4 lg:py-2.5 lg:px-3 text-right">Aksi</th>
@@ -369,14 +437,18 @@ export const AdminComplaintsPanel: React.FC<AdminComplaintsPanelProps> = ({
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
         {/* Right: Ticket Detail & Official Response Form */}
-        <div className="lg:col-span-5 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-5 lg:space-y-3.5 lg:sticky lg:top-18">
+        <div
+          ref={replyPanelRef}
+          className="scroll-mt-18 lg:col-span-5 rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:p-4 space-y-5 lg:space-y-3.5 lg:sticky lg:top-18"
+        >
           {!selectedTicket ? (
             <div className="py-12 text-center text-xs text-slate-500">
               Pilih salah satu tiket di daftar sebelah kiri untuk melihat detail laporan dan memberikan tanggapan resmi.

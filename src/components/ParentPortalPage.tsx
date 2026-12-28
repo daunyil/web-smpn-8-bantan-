@@ -10,8 +10,13 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import type { ScheduleItem, SiteSettings, StudentPortalResponse } from '../types';
+import type { SiteSettings, StudentPortalResponse } from '../types';
 import { apiRequest, ApiError } from '../lib/api';
+import {
+  extractAvailableSemesters,
+  filterGradesBySemester,
+  groupSchedulesByDay,
+} from '../lib/classRecap';
 import {
   requestBrowserNotificationPermission,
   showLocalBrowserNotification,
@@ -36,9 +41,8 @@ const MONTHS = [
   { val: '12', label: 'Desember' },
 ];
 
-const YEARS = ['2010', '2011', '2012', '2013', '2014', '2015', '2016'];
+const YEARS = Array.from({ length: 11 }, (_, i) => String(2008 + i));
 const DAYS = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
-const DAY_ORDER: ScheduleItem['day'][] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
 export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) => {
   const [nisn, setNisn] = useState('');
@@ -50,7 +54,9 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
   const [error, setError] = useState('');
   const [portalData, setPortalData] = useState<StudentPortalResponse | null>(null);
   const [activeTab, setActiveTab] = useState<'nilai' | 'jadwal' | 'presensi' | 'poin' | 'notif'>('nilai');
+  const [selectedSemester, setSelectedSemester] = useState('ALL');
   const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushFeedback, setPushFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // Enforce noindex privacy protection per PRD §7.1 when on student portal
   useEffect(() => {
@@ -63,17 +69,27 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
     };
   }, []);
 
-  const sortedSchedules = useMemo(() => {
-    if (!portalData) return [];
-    return [...portalData.schedules].sort((a, b) => {
-      const diff = DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day);
-      if (diff !== 0) return diff;
-      return a.timeSlot.localeCompare(b.timeSlot);
-    });
-  }, [portalData]);
+  const groupedSchedules = useMemo(
+    () => (portalData ? groupSchedulesByDay(portalData.schedules) : []),
+    [portalData]
+  );
+
+  const availableSemesters = useMemo(
+    () => (portalData ? extractAvailableSemesters(portalData.grades) : []),
+    [portalData]
+  );
+
+  const filteredGradesData = useMemo(
+    () =>
+      portalData
+        ? filterGradesBySemester(portalData.grades, selectedSemester)
+        : { grades: [], averageScore: null },
+    [portalData, selectedSemester]
+  );
 
   const performLookup = async (targetNisn: string, targetBirthDate: string) => {
     setError('');
+    setPushFeedback(null);
     setLoading(true);
     try {
       const res = await apiRequest<StudentPortalResponse>('/api/portal/student-lookup', {
@@ -81,6 +97,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
         body: { nisn: targetNisn.trim(), birthDate: targetBirthDate },
       });
       setPortalData(res);
+      setSelectedSemester('ALL');
+      setPushSubscribed(false);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -111,6 +129,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
 
   const handleEnableStudentPush = async () => {
     if (!portalData) return;
+    setPushFeedback(null);
     await requestBrowserNotificationPermission();
     try {
       const gradeSeg =
@@ -128,22 +147,42 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
         },
       });
       setPushSubscribed(true);
+      setPushFeedback({
+        text: `Notifikasi pembaruan untuk ${portalData.student.name} berhasil diaktifkan di perangkat ini.`,
+      });
       showLocalBrowserNotification(
         `Notifikasi ${portalData.student.name} Aktif`,
         'Anda akan menerima pembaruan kehadiran, poin kedisiplinan, dan pengumuman kelas.'
       );
-    } catch {
-      // ignore non-critical error
+    } catch (err) {
+      setPushFeedback({
+        text:
+          err instanceof ApiError
+            ? err.message
+            : 'Gagal mengaktifkan notifikasi saat ini. Silakan coba lagi beberapa saat.',
+        isError: true,
+      });
     }
   };
 
   const waHelpHref = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(
-    'Assalamu\'alaikum Bapak/Ibu TU SMPN 8 Bantan, saya lupa nomor NISN anak saya untuk mengecek nilai.'
+    "Assalamu'alaikum Bapak/Ibu TU SMPN 8 Bantan, saya lupa nomor NISN anak saya untuk mengecek nilai."
   )}`;
 
+  const waStudentHref = portalData
+    ? `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(
+        `Assalamu'alaikum Bapak/Ibu TU / Wali Kelas ${portalData.student.classroomName} ${settings.schoolName}, saya orang tua dari ${portalData.student.name} (NISN ${portalData.student.nisn}) ingin berkonsultasi.`
+      )}`
+    : waHelpHref;
+
+  const displayedAvg =
+    filteredGradesData.averageScore !== null ? filteredGradesData.averageScore : '—';
+  const semesterSummaryLabel =
+    selectedSemester === 'ALL' ? 'Semua semester' : selectedSemester;
+
   return (
-    <main className="pt-20 lg:pt-22 pb-10 lg:pb-12 bg-[#F3F6FA] min-h-screen print:pt-4 print:pb-4 print:bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-5">
+    <main className="pt-20 lg:pt-22 pb-10 lg:pb-12 bg-[#F3F6FA] min-h-screen print:pt-2 print:pb-2 print:bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-5 print:max-w-none print:px-0">
         {!portalData ? (
           <section className="max-w-xl mx-auto rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 sm:p-10 lg:p-6 space-y-6 lg:space-y-4">
             <div className="space-y-2 lg:space-y-1.5">
@@ -328,50 +367,119 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   <strong>{portalData.classroom?.homeroomTeacherName || '-'}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Rata-Rata Nilai: </span>
-                  <strong className="font-mono">{portalData.averageScore || '-'}</strong>
+                  <span className="text-slate-500">Rata-Rata Nilai ({semesterSummaryLabel}): </span>
+                  <strong className="font-mono">{displayedAvg}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Kehadiran & Poin BK: </span>
+                  <span className="text-slate-500">Kehadiran: </span>
                   <strong className="font-mono">
-                    {portalData.attendanceSummary.percentage}% · {portalData.disciplineSummary.totalPoints} Poin ({portalData.disciplineSummary.label})
+                    {portalData.attendanceSummary.percentage}% (H:{portalData.attendanceSummary.hadir} S:{portalData.attendanceSummary.sakit} I:{portalData.attendanceSummary.izin} A:{portalData.attendanceSummary.alfa})
                   </strong>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-slate-500">Status Kedisiplinan: </span>
+                  <strong className="font-mono">
+                    {portalData.disciplineSummary.totalPoints} Poin ({portalData.disciplineSummary.label})
+                  </strong>
+                  <span className="text-slate-600"> — {portalData.disciplineSummary.recommendation}</span>
                 </div>
               </div>
 
               <div>
                 <h2 className="font-heading font-bold text-sm text-ocean mb-2">
-                  Daftar Nilai Mata Pelajaran
+                  Daftar Nilai Mata Pelajaran ({semesterSummaryLabel})
                 </h2>
-                <table className="w-full text-left text-xs border-collapse border border-slate-300">
-                  <thead>
-                    <tr className="bg-slate-100 border-b border-slate-300">
-                      <th className="py-1.5 px-2.5 border-r border-slate-300">No</th>
-                      <th className="py-1.5 px-2.5 border-r border-slate-300">Mata Pelajaran</th>
-                      <th className="py-1.5 px-2.5 border-r border-slate-300">Semester</th>
-                      <th className="py-1.5 px-2.5 border-r border-slate-300 text-right">Formatif</th>
-                      <th className="py-1.5 px-2.5 border-r border-slate-300 text-right">Sumatif</th>
-                      <th className="py-1.5 px-2.5 text-right">Nilai Akhir</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {portalData.grades.map((g, i) => (
-                      <tr key={g.id} className="border-b border-slate-200">
-                        <td className="py-1.5 px-2.5 border-r border-slate-200 font-mono">{i + 1}</td>
-                        <td className="py-1.5 px-2.5 border-r border-slate-200 font-medium">{g.subject}</td>
-                        <td className="py-1.5 px-2.5 border-r border-slate-200">{g.semester}</td>
-                        <td className="py-1.5 px-2.5 border-r border-slate-200 text-right font-mono">{g.formative}</td>
-                        <td className="py-1.5 px-2.5 border-r border-slate-200 text-right font-mono">{g.summative}</td>
-                        <td className="py-1.5 px-2.5 text-right font-mono font-bold">
-                          {g.finalScore} ({g.predicate})
-                        </td>
+                {filteredGradesData.grades.length === 0 ? (
+                  <p className="text-xs text-slate-600 border border-slate-300 p-3 rounded">
+                    Belum ada nilai mata pelajaran tercatat pada periode ini.
+                  </p>
+                ) : (
+                  <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                    <thead>
+                      <tr className="bg-slate-100 border-b border-slate-300">
+                        <th className="py-1.5 px-2.5 border-r border-slate-300 w-9 text-center">No</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Mata Pelajaran</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Semester</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300 text-right">Formatif</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300 text-right">Sumatif</th>
+                        <th className="py-1.5 px-2.5 text-right">Nilai Akhir</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {filteredGradesData.grades.map((g, i) => (
+                        <tr key={g.id} className="border-b border-slate-200">
+                          <td className="py-1.5 px-2.5 border-r border-slate-200 font-mono text-center">{i + 1}</td>
+                          <td className="py-1.5 px-2.5 border-r border-slate-200 font-medium">{g.subject}</td>
+                          <td className="py-1.5 px-2.5 border-r border-slate-200">{g.semester}</td>
+                          <td className="py-1.5 px-2.5 border-r border-slate-200 text-right font-mono">{g.formative}</td>
+                          <td className="py-1.5 px-2.5 border-r border-slate-200 text-right font-mono">{g.summative}</td>
+                          <td className="py-1.5 px-2.5 text-right font-mono font-bold">
+                            {g.finalScore} ({g.predicate})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 gap-8 pt-6 text-xs">
+              {portalData.attendanceSummary.recent.length > 0 && (
+                <div className="break-inside-avoid">
+                  <h2 className="font-heading font-bold text-sm text-ocean mb-2">
+                    Riwayat Presensi Terbaru
+                  </h2>
+                  <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                    <thead>
+                      <tr className="bg-slate-100 border-b border-slate-300">
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Tanggal</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Status</th>
+                        <th className="py-1.5 px-2.5">Keterangan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {portalData.attendanceSummary.recent.slice(0, 8).map((att) => (
+                        <tr key={att.id} className="border-b border-slate-200">
+                          <td className="py-1 px-2.5 border-r border-slate-200 font-mono">{att.date}</td>
+                          <td className="py-1 px-2.5 border-r border-slate-200 font-semibold">{att.status}</td>
+                          <td className="py-1 px-2.5">{att.note || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {portalData.violations.length > 0 && (
+                <div className="break-inside-avoid">
+                  <h2 className="font-heading font-bold text-sm text-ocean mb-2">
+                    Catatan Pembinaan & Kedisiplinan
+                  </h2>
+                  <table className="w-full text-left text-xs border-collapse border border-slate-300">
+                    <thead>
+                      <tr className="bg-slate-100 border-b border-slate-300">
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Tanggal</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300">Catatan</th>
+                        <th className="py-1.5 px-2.5 border-r border-slate-300 text-right">Poin</th>
+                        <th className="py-1.5 px-2.5">Tindak Lanjut</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {portalData.violations.map((v) => (
+                        <tr key={v.id} className="border-b border-slate-200">
+                          <td className="py-1 px-2.5 border-r border-slate-200 font-mono">{v.date}</td>
+                          <td className="py-1 px-2.5 border-r border-slate-200">{v.violationLabel}</td>
+                          <td className="py-1 px-2.5 border-r border-slate-200 text-right font-mono">
+                            {v.points > 0 ? `+${v.points}` : v.points}
+                          </td>
+                          <td className="py-1 px-2.5">{v.followUpAction}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-8 pt-6 text-xs break-inside-avoid">
                 <div className="text-center space-y-12">
                   <div>Orang Tua / Wali Murid</div>
                   <div className="font-semibold underline">{portalData.student.parentName}</div>
@@ -394,8 +502,8 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
             ========================================================== */}
             <div className="space-y-6 lg:space-y-4 no-print">
               {/* Header Kartu Siswa */}
-              <section className="rounded-2xl bg-ocean text-white p-6 sm:p-8 lg:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-4">
-                <div className="space-y-1.5 lg:space-y-1">
+              <section className="rounded-2xl bg-ocean text-white p-5 sm:p-6 space-y-4">
+                <div className="space-y-1">
                   <div className="text-xs font-semibold text-gold">
                     Kelas {portalData.student.classroomName} · Wali Kelas:{' '}
                     {portalData.classroom?.homeroomTeacherName || '-'}
@@ -408,11 +516,11 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/12">
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white text-ocean hover:bg-blue-50 font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-ocean hover:bg-blue-50 font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Cetak Ringkasan</span>
@@ -420,7 +528,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                   <button
                     type="button"
                     onClick={handleEnableStudentPush}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold hover:bg-yellow-400 text-ocean font-heading font-bold text-xs whitespace-nowrap cursor-pointer"
                   >
                     <BellRing className="w-4 h-4" />
                     <span>{pushSubscribed ? 'Notifikasi Aktif' : 'Info Push'}</span>
@@ -429,16 +537,25 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     href={settings.kubukuUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 whitespace-nowrap"
                   >
                     <BookOpen className="w-4 h-4 text-gold" />
                     <span>Buku Paket SMP (SIBI)</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
+                  <a
+                    href={waStudentHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/25 whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-4 h-4 text-gold" />
+                    <span>Tanya Wali Kelas / TU</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setPortalData(null)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 lg:py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap cursor-pointer sm:ml-auto"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Ganti Siswa</span>
@@ -446,15 +563,28 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                 </div>
               </section>
 
+              {pushFeedback && (
+                <div
+                  role={pushFeedback.isError ? 'alert' : 'status'}
+                  className={`rounded-xl px-4 py-3 text-xs sm:text-sm font-medium ${
+                    pushFeedback.isError
+                      ? 'bg-crimson/[0.08] text-crimson'
+                      : 'bg-emerald-500/[0.08] text-leaf'
+                  }`}
+                >
+                  {pushFeedback.text}
+                </div>
+              )}
+
               {/* 3 Kartu Ringkasan Ramah Orang Tua */}
               <section className="grid sm:grid-cols-3 gap-4 lg:gap-3.5">
                 <div className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 lg:py-3.5 lg:px-4">
                   <div className="text-xs text-slate-500 font-medium">Rata-Rata Nilai Rapor</div>
                   <div className="font-mono text-3xl lg:text-2xl font-bold text-bantan mt-1 lg:mt-0.5 tabular-nums">
-                    {portalData.averageScore || '-'}
+                    {displayedAvg}
                   </div>
                   <div className="text-xs text-slate-600 mt-1 lg:mt-0.5">
-                    Dari {portalData.grades.length} mata pelajaran tercatat
+                    {filteredGradesData.grades.length} mapel · {semesterSummaryLabel}
                   </div>
                 </div>
 
@@ -487,11 +617,11 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                 </div>
               </section>
 
-              {/* Navigasi Tab Akademik */}
+              {/* Navigasi Tab Akademik (Scroll horizontal rapi di HP) */}
               <div
                 role="tablist"
                 aria-label="Bagian Portal Akademik Anak"
-                className="flex flex-wrap gap-1.5 p-1 bg-[#E9EFF6] rounded-xl w-fit"
+                className="flex overflow-x-auto sm:inline-flex sm:flex-wrap gap-1.5 p-1 bg-[#E9EFF6] rounded-xl max-w-full"
               >
                 {(
                   [
@@ -508,7 +638,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                     role="tab"
                     aria-selected={activeTab === key}
                     onClick={() => setActiveTab(key)}
-                    className={`px-4 py-2 lg:px-3.5 lg:py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`px-4 py-2 lg:px-3.5 lg:py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       activeTab === key ? 'bg-[#FAFBFD] text-ocean shadow-xs' : 'text-slate-600 hover:text-ocean'
                     }`}
                   >
@@ -517,20 +647,37 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                 ))}
               </div>
 
-              {/* Tab 1: Nilai (Tabel Terstruktur) */}
+              {/* Tab 1: Nilai (Tabel Terstruktur + Filter Semester) */}
               {activeTab === 'nilai' && (
                 <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
-                  <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06] flex items-center justify-between">
+                  <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <h2 className="font-heading font-bold text-sm sm:text-base text-ocean">
-                      Daftar Nilai & Capaian Akademik
+                      Daftar Nilai &amp; Capaian Akademik
                     </h2>
-                    <span className="text-xs font-mono font-semibold text-bantan tabular-nums">
-                      Rata-rata: {portalData.averageScore || '-'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {availableSemesters.length > 1 && (
+                        <select
+                          aria-label="Filter semester nilai"
+                          value={selectedSemester}
+                          onChange={(e) => setSelectedSemester(e.target.value)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-ocean focus:outline-none focus:border-bantan"
+                        >
+                          <option value="ALL">Semua Semester</option>
+                          {availableSemesters.map((sem) => (
+                            <option key={sem} value={sem}>
+                              {sem}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <span className="text-xs font-mono font-semibold text-bantan tabular-nums">
+                        Rata-rata: {displayedAvg}
+                      </span>
+                    </div>
                   </div>
-                  {portalData.grades.length === 0 ? (
+                  {filteredGradesData.grades.length === 0 ? (
                     <div className="p-8 text-center text-sm text-slate-600">
-                      Nilai semester berjalan belum diunggah oleh guru mata pelajaran.
+                      Nilai pada semester ini belum diunggah oleh guru mata pelajaran.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -547,13 +694,17 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-ocean/[0.06]">
-                          {portalData.grades.map((g, idx) => (
+                          {filteredGradesData.grades.map((g, idx) => (
                             <tr key={g.id} className="hover:bg-[#F3F6FA]/80">
                               <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-mono text-xs text-slate-500 tabular-nums">
                                 {idx + 1}
                               </td>
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-semibold text-ocean">{g.subject}</td>
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-xs text-slate-500">{g.semester}</td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-semibold text-ocean whitespace-nowrap">
+                                {g.subject}
+                              </td>
+                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-xs text-slate-500 whitespace-nowrap">
+                                {g.semester}
+                              </td>
                               <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-right font-mono tabular-nums">
                                 {g.formative}
                               </td>
@@ -575,7 +726,7 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                 </section>
               )}
 
-              {/* Tab 2: Jadwal Pelajaran (Tabel Terstruktur) */}
+              {/* Tab 2: Jadwal Pelajaran Dikelompokkan per Hari */}
               {activeTab === 'jadwal' && (
                 <section className="rounded-xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] overflow-hidden">
                   <div className="px-5 py-3.5 lg:px-4 lg:py-3 border-b border-ocean/[0.06]">
@@ -583,36 +734,38 @@ export const ParentPortalPage: React.FC<ParentPortalPageProps> = ({ settings }) 
                       Jadwal Pelajaran Kelas {portalData.student.classroomName}
                     </h2>
                   </div>
-                  {sortedSchedules.length === 0 ? (
+                  {groupedSchedules.length === 0 ? (
                     <div className="p-8 text-center text-sm text-slate-600">
                       Jadwal pelajaran untuk kelas ini belum tersedia.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                        <thead>
-                          <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">
-                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Hari</th>
-                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Jam Pelajaran</th>
-                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Mata Pelajaran</th>
-                            <th className="py-2.5 px-4 lg:py-2 lg:px-3.5">Guru Pengampu</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-ocean/[0.06]">
-                          {sortedSchedules.map((sch) => (
-                            <tr key={sch.id} className="hover:bg-[#F3F6FA]/80">
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-bold text-bantan whitespace-nowrap">
-                                {sch.day}
-                              </td>
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
-                                {sch.timeSlot}
-                              </td>
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 font-semibold text-ocean">{sch.subject}</td>
-                              <td className="py-2.5 px-4 lg:py-2 lg:px-3.5 text-slate-600">{sch.teacherName}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    <div className="p-4 sm:p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {groupedSchedules.map((group) => (
+                        <div
+                          key={group.day}
+                          className="rounded-xl bg-[#F3F6FA] ring-1 ring-ocean/[0.05] overflow-hidden"
+                        >
+                          <div className="px-4 py-2 bg-[#E9EFF6] font-heading font-bold text-sm text-ocean flex items-center justify-between">
+                            <span>{group.day}</span>
+                            <span className="text-[11px] font-medium text-slate-600 tabular-nums">
+                              {group.items.length} mapel
+                            </span>
+                          </div>
+                          <ul className="divide-y divide-ocean/[0.06]">
+                            {group.items.map((sch) => (
+                              <li key={sch.id} className="px-4 py-2.5 space-y-0.5">
+                                <div className="font-mono text-[11px] text-bantan font-semibold tabular-nums">
+                                  {sch.timeSlot}
+                                </div>
+                                <div className="text-sm font-semibold text-ocean leading-snug">
+                                  {sch.subject}
+                                </div>
+                                <div className="text-xs text-slate-500">{sch.teacherName}</div>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </section>

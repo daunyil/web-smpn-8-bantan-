@@ -894,8 +894,101 @@ export const AdminQuickUpdatePanel: React.FC<AdminQuickUpdatePanelProps> = ({
           </form>
         )}
 
-        {/* Tabel Daftar Event */}
-        <div className="overflow-x-auto">
+        {/* Kartu Ringkas Khusus HP (< md) */}
+        <div className="md:hidden divide-y divide-ocean/[0.06]">
+          {filteredEvents.length === 0 ? (
+            <div className="p-6 text-center text-slate-500 text-sm">
+              Belum ada agenda sekolah pada kategori ini. Pilih template cepat di atas untuk membuat event pertama.
+            </div>
+          ) : (
+            filteredEvents.map((ev) => {
+              const dateParts = formatEventDateParts(ev.startDate, ev.endDate);
+              return (
+                <article key={ev.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono text-[11px] font-bold text-ocean tabular-nums">
+                        {dateParts.rangeLabel}
+                        <span className="font-sans font-semibold text-bantan">
+                          {' · '}
+                          {ev.category}
+                        </span>
+                      </div>
+                      <h4 className="font-semibold text-sm text-ocean leading-snug mt-0.5">
+                        {ev.title}
+                      </h4>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-500 shrink-0 tabular-nums">
+                      TA {ev.academicYear}
+                    </span>
+                  </div>
+
+                  <div className="text-xs text-slate-500">
+                    {ev.location} · {ev.isAnnual ? 'Rutin Tahunan' : 'Insidental'}
+                    {ev.isPinned ? ' · Beranda' : ''}
+                  </div>
+
+                  {ev.description && (
+                    <p className="text-xs text-slate-600 line-clamp-2">{ev.description}</p>
+                  )}
+
+                  <div className="grid grid-cols-4 gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setEditingEvent(ev)}
+                      className="min-h-[40px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-[#FAFBFD] text-ocean text-xs font-semibold cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePinEvent(ev)}
+                      className={`min-h-[40px] inline-flex items-center justify-center gap-1 rounded-lg border text-xs font-semibold cursor-pointer ${
+                        ev.isPinned
+                          ? 'border-bantan bg-blue-50 text-bantan'
+                          : 'border-slate-300 bg-[#FAFBFD] text-ocean'
+                      }`}
+                    >
+                      <Pin className="w-3.5 h-3.5" />
+                      <span>{ev.isPinned ? 'Lepas' : 'Pin'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicateNextYear(ev)}
+                      className="min-h-[40px] inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-[#FAFBFD] text-ocean text-xs font-semibold cursor-pointer"
+                    >
+                      <CopyPlus className="w-3.5 h-3.5" />
+                      <span>Salin</span>
+                    </button>
+                    {confirmDeleteId === ev.id ? (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEvent(ev.id)}
+                        className="min-h-[40px] inline-flex items-center justify-center gap-1 rounded-lg bg-crimson text-white text-xs font-bold cursor-pointer"
+                      >
+                        <span>Yakin?</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(ev.id)}
+                        aria-label={`Hapus agenda ${ev.title}`}
+                        className="min-h-[40px] inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-[#FAFBFD] text-crimson text-xs font-semibold cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+
+        {/* Tabel Daftar Event (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
               <tr className="bg-[#E9EFF6]/70 border-b border-ocean/[0.06] text-slate-600">

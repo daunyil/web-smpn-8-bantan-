@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import type { BulkImportEntity } from '../../types/bulkImport';
+import type { SiteSettings } from '../../types/cms';
 import type {
+  AttendanceRecord,
   Classroom,
   GradeRecord,
   ScheduleItem,
@@ -14,14 +16,17 @@ import { SiakadClassroomsStudentsTab } from './siakad/SiakadClassroomsStudentsTa
 import { SiakadGradesTab } from './siakad/SiakadGradesTab';
 import { SiakadScheduleTab } from './siakad/SiakadScheduleTab';
 import { SiakadAttendanceTab } from './siakad/SiakadAttendanceTab';
+import { SiakadClassRecapTab } from './siakad/SiakadClassRecapTab';
 import { DisciplineViolationsTab } from './siakad/DisciplineViolationsTab';
 
 interface AdminSiakadAndDisciplineProps {
   mode: 'siakad' | 'discipline';
   token: string;
+  settings: SiteSettings;
   classrooms: Classroom[];
   students: Student[];
   schedules: ScheduleItem[];
+  attendance: AttendanceRecord[];
   grades: GradeRecord[];
   violationTypes: ViolationType[];
   studentViolations: StudentViolation[];
@@ -31,15 +36,19 @@ interface AdminSiakadAndDisciplineProps {
 export const AdminSiakadAndDiscipline: React.FC<AdminSiakadAndDisciplineProps> = ({
   mode,
   token,
+  settings,
   classrooms,
   students,
   schedules,
+  attendance,
   grades,
   violationTypes,
   studentViolations,
   onRefresh,
 }) => {
-  const [siakadTab, setSiakadTab] = useState<'siswa' | 'nilai' | 'jadwal' | 'presensi'>('siswa');
+  const [siakadTab, setSiakadTab] = useState<'siswa' | 'nilai' | 'jadwal' | 'presensi' | 'rekap'>(
+    'siswa'
+  );
   const [importEntity, setImportEntity] = useState<BulkImportEntity | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -106,7 +115,7 @@ export const AdminSiakadAndDiscipline: React.FC<AdminSiakadAndDisciplineProps> =
           <div
             role="tablist"
             aria-label="Sub-modul SIAKAD Siswa"
-            className="inline-flex flex-wrap gap-1 p-1 bg-slate-200 rounded-lg"
+            className="no-print flex overflow-x-auto sm:inline-flex sm:flex-wrap gap-1 p-1 bg-slate-200 rounded-lg max-w-full"
           >
             {(
               [
@@ -114,6 +123,7 @@ export const AdminSiakadAndDiscipline: React.FC<AdminSiakadAndDisciplineProps> =
                 ['nilai', `Nilai & Impor CSV (${grades.length})`],
                 ['jadwal', `Jadwal Pelajaran (${schedules.length})`],
                 ['presensi', 'Presensi Harian'],
+                ['rekap', 'Rekap Cetak'],
               ] as const
             ).map(([k, label]) => (
               <button
@@ -122,7 +132,7 @@ export const AdminSiakadAndDiscipline: React.FC<AdminSiakadAndDisciplineProps> =
                 role="tab"
                 aria-selected={siakadTab === k}
                 onClick={() => setSiakadTab(k)}
-                className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   siakadTab === k ? 'bg-white text-ocean shadow-xs' : 'text-slate-600 hover:text-ocean'
                 }`}
               >
@@ -172,6 +182,16 @@ export const AdminSiakadAndDiscipline: React.FC<AdminSiakadAndDisciplineProps> =
               students={students}
               onRefresh={onRefresh}
               onNotify={notify}
+            />
+          )}
+          {siakadTab === 'rekap' && (
+            <SiakadClassRecapTab
+              settings={settings}
+              classrooms={classrooms}
+              students={students}
+              attendance={attendance}
+              grades={grades}
+              studentViolations={studentViolations}
             />
           )}
         </div>

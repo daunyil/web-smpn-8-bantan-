@@ -68,7 +68,7 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
 
         {/* Charts & Category Breakdown */}
         <section className="grid lg:grid-cols-12 gap-6 lg:gap-5">
-          <div className="lg:col-span-7 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-5 space-y-4 lg:space-y-3">
+          <div className="min-w-0 lg:col-span-7 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 lg:p-5 space-y-4 lg:space-y-3 overflow-hidden">
             <div>
               <h2 className="font-heading font-bold text-lg lg:text-base text-ocean">
                 Grafik Pemasukan vs Pengeluaran per Triwulan
@@ -98,7 +98,7 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-6 lg:p-5 space-y-4 lg:space-y-3">
+          <div className="min-w-0 lg:col-span-5 rounded-2xl bg-[#FAFBFD] shadow-sm shadow-ocean/[0.04] ring-1 ring-ocean/[0.06] p-5 sm:p-6 lg:p-5 space-y-4 lg:space-y-3 overflow-hidden">
             <div>
               <h2 className="font-heading font-bold text-lg lg:text-base text-ocean">
                 Distribusi per Pos Anggaran
@@ -118,8 +118,8 @@ export const FinancePublicPage: React.FC<FinancePublicPageProps> = ({ finance, s
                       : 0;
                   return (
                     <div key={cat.category} className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                        <span className="font-semibold text-ocean truncate">{cat.category}</span>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs sm:text-sm">
+                        <span className="font-semibold text-ocean min-w-0 break-words">{cat.category}</span>
                         <span className="font-mono font-semibold text-slate-700 shrink-0 tabular-nums">
                           {formatRupiah(cat.pengeluaran)} ({pct}%)
                         </span>

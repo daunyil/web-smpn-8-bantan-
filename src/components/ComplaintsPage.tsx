@@ -171,7 +171,7 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ settings, onNavi
 
   return (
     <main className="pt-20 lg:pt-22 pb-10 lg:pb-12 bg-[#F3F6FA] min-h-screen">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-5">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-5">
         {/* Clean Editorial Header */}
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-ocean/[0.08] pb-6 lg:pb-4">
           <div className="space-y-2 lg:space-y-1.5 max-w-2xl">

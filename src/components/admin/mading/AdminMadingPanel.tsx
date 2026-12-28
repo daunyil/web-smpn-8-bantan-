@@ -119,7 +119,7 @@ export const AdminMadingPanel: React.FC<AdminMadingPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMadingTransition(art.id, 'PUBLISHED')}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-leaf hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                      className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-leaf hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Setujui &amp; Tayangkan</span>
@@ -127,7 +127,7 @@ export const AdminMadingPanel: React.FC<AdminMadingPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMadingTransition(art.id, 'REVISION_NEEDED')}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-crimson text-crimson hover:bg-red-50 text-xs font-bold whitespace-nowrap cursor-pointer"
+                      className="min-h-[42px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-crimson text-crimson hover:bg-red-50 text-xs font-bold whitespace-nowrap cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
                       <span>Kembalikan Revisi</span>
@@ -206,7 +206,7 @@ export const AdminMadingPanel: React.FC<AdminMadingPanelProps> = ({
                     type="button"
                     onClick={() => setReviewingId(art.id)}
                     aria-label={`Tinjau artikel ${art.title}`}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-ocean hover:border-bantan hover:text-bantan text-xs font-semibold cursor-pointer"
+                    className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-ocean hover:border-bantan hover:text-bantan text-xs font-semibold cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Tinjau</span>
@@ -215,7 +215,7 @@ export const AdminMadingPanel: React.FC<AdminMadingPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMadingTransition(art.id, 'PENDING_REVIEW')}
-                      className="px-3 py-1.5 rounded-lg bg-bantan text-white text-xs font-semibold cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-bantan text-white text-xs font-semibold cursor-pointer"
                     >
                       Ajukan ke Guru
                     </button>
@@ -224,7 +224,7 @@ export const AdminMadingPanel: React.FC<AdminMadingPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMadingTransition(art.id, 'ARCHIVED')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:text-ocean text-xs font-semibold cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:text-ocean text-xs font-semibold cursor-pointer"
                     >
                       <Archive className="w-3.5 h-3.5" />
                       <span>Arsipkan</span>

@@ -57,6 +57,7 @@ import type {
 } from '../../types';
 import { apiRequest, ApiError } from '../../lib/api';
 import { formatRupiah } from '../../lib/schoolLogic';
+import { buildMobileBottomNavItems } from '../../lib/adminMobileNav';
 import type { AdminQuickSearchItem } from '../../lib/cmsStudio';
 import type { AuthUserSession } from './AdminAuthGate';
 import { AdminCmsAndDirectory } from './AdminCmsAndDirectory';
@@ -65,6 +66,7 @@ import { AdminSiakadAndDiscipline } from './AdminSiakadAndDiscipline';
 import { AdminFinancePushUsers } from './AdminFinancePushUsers';
 import { AdminComplaintsPanel } from './AdminComplaintsPanel';
 import { AdminCommandPalette } from './AdminCommandPalette';
+import { AdminMobileBottomNav } from './AdminMobileBottomNav';
 
 type AdminTab =
   | 'overview'
@@ -366,6 +368,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const navItems = navGroups.flatMap((g) => g.items);
   const activeNavLabel = navItems.find((i) => i.id === activeTab)?.label || 'Ringkasan';
 
+  const mobileBottomItems = buildMobileBottomNavItems(roles, {
+    madingPending: data?.kpis.madingPending,
+    spmbPending: data?.kpis.spmbPending,
+    complaintsOpen: data?.kpis.complaintsOpen,
+  });
+
   const renderGroupedNav = () =>
     navGroups.map((group, groupIdx) => (
       <div key={group.label} className={groupIdx > 0 ? 'pt-3 mt-2 border-t border-white/[0.08]' : ''}>
@@ -443,7 +451,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-50 bg-ocean/70 lg:hidden flex"
+          className="fixed inset-0 z-50 bg-ocean/70 lg:hidden flex no-print"
         >
           <aside
             onClick={(e) => e.stopPropagation()}
@@ -482,7 +490,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="flex-1 lg:pl-64 print:pl-0 flex flex-col min-w-0">
         {/* Top Contextual Header */}
         <header className="sticky top-0 z-20 h-14 bg-[#FAFBFD]/92 backdrop-blur-md shadow-sm shadow-ocean/[0.04] border-b border-ocean/[0.06] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
@@ -523,7 +531,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto space-y-5">
+        <main className="flex-1 p-4 pb-24 sm:p-5 sm:pb-24 lg:p-6 lg:pb-6 max-w-7xl w-full mx-auto space-y-5 print:p-0 print:pb-0 print:max-w-none print:space-y-0">
           {loading ? (
             <div className="py-16 text-center text-sm text-slate-500">
               Memuat ekosistem data SMPN 8 Bantan...
@@ -536,6 +544,101 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <>
               {activeTab === 'overview' && (
                 <div className="space-y-4">
+                  {/* Mobile-First 2x2 Thumb Quick Actions */}
+                  <section
+                    aria-label="Aksi cepat HP"
+                    className="lg:hidden grid grid-cols-2 gap-2.5"
+                  >
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH']) && (
+                      <button
+                        type="button"
+                        onClick={handleOpenTemplateShortcut}
+                        className="min-h-[56px] rounded-xl bg-ocean text-white px-3.5 py-2.5 text-left flex items-center gap-2.5 active:scale-[0.99] transition-transform cursor-pointer"
+                      >
+                        <Sparkles className="w-4 h-4 text-gold shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-heading font-bold text-xs leading-tight">
+                            Template Surat
+                          </div>
+                          <div className="text-[11px] text-blue-100 leading-tight mt-0.5">
+                            Buat cepat
+                          </div>
+                        </div>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'OSIS']) && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTab('mading')}
+                        className="min-h-[56px] rounded-xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] px-3.5 py-2.5 text-left flex items-center gap-2.5 active:bg-[#E9EFF6]/60 cursor-pointer"
+                      >
+                        <FileText className="w-4 h-4 text-bantan shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-heading font-bold text-xs text-ocean leading-tight">
+                            Mading OSIS
+                          </div>
+                          <div
+                            className={`text-[11px] leading-tight mt-0.5 tabular-nums ${
+                              data.kpis.madingPending > 0
+                                ? 'text-crimson font-semibold'
+                                : 'text-slate-500'
+                            }`}
+                          >
+                            {data.kpis.madingPending > 0
+                              ? `${data.kpis.madingPending} menunggu`
+                              : 'Antrean bersih'}
+                          </div>
+                        </div>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU']) && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTab('spmb')}
+                        className="min-h-[56px] rounded-xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] px-3.5 py-2.5 text-left flex items-center gap-2.5 active:bg-[#E9EFF6]/60 cursor-pointer"
+                      >
+                        <ClipboardCheck className="w-4 h-4 text-bantan shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-heading font-bold text-xs text-ocean leading-tight">
+                            Verifikasi SPMB
+                          </div>
+                          <div
+                            className={`text-[11px] leading-tight mt-0.5 tabular-nums ${
+                              data.kpis.spmbPending > 0
+                                ? 'text-amber-700 font-semibold'
+                                : 'text-slate-500'
+                            }`}
+                          >
+                            {data.kpis.spmbPending} tunggu
+                          </div>
+                        </div>
+                      </button>
+                    )}
+                    {canAccess(['SUPER_ADMIN', 'KEPALA_SEKOLAH', 'ADMIN_GURU', 'GURU_BK']) && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTab('complaints')}
+                        className="min-h-[56px] rounded-xl bg-[#FAFBFD] ring-1 ring-ocean/[0.08] px-3.5 py-2.5 text-left flex items-center gap-2.5 active:bg-[#E9EFF6]/60 cursor-pointer"
+                      >
+                        <MessageSquareWarning className="w-4 h-4 text-bantan shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-heading font-bold text-xs text-ocean leading-tight">
+                            Balas Aduan
+                          </div>
+                          <div
+                            className={`text-[11px] leading-tight mt-0.5 tabular-nums ${
+                              data.kpis.complaintsOpen > 0
+                                ? 'text-crimson font-semibold'
+                                : 'text-slate-500'
+                            }`}
+                          >
+                            {data.kpis.complaintsOpen} tiket baru
+                          </div>
+                        </div>
+                      </button>
+                    )}
+                  </section>
+
                   {/* Compact Inline Stat Strip */}
                   <section
                     aria-label="Ringkasan statistik utama"
@@ -855,9 +958,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <AdminSiakadAndDiscipline
                   mode={activeTab}
                   token={session.token}
+                  settings={data.settings}
                   classrooms={data.classrooms}
                   students={data.students}
                   schedules={data.schedules}
+                  attendance={data.attendance}
                   grades={data.grades}
                   violationTypes={data.violationTypes}
                   studentViolations={data.studentViolations}
@@ -881,6 +986,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
         </main>
       </div>
+
+      {/* Fixed Mobile Bottom Quick-Navigation Bar (RBAC-aware) */}
+      <AdminMobileBottomNav
+        items={mobileBottomItems}
+        activeTab={activeTab}
+        onSelectTab={(tab) => handleSelectTab(tab)}
+        onOpenMenu={() => setSidebarOpen(true)}
+      />
 
       {/* Global Command Palette (Ctrl+K) */}
       {data && (

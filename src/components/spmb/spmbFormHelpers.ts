@@ -296,7 +296,7 @@ export function evaluateSpmbSectionProgress(
     { id: 'spmb-sec-01', num: '01', label: 'Identitas', complete: sec01Complete },
     { id: 'spmb-sec-02', num: '02', label: 'Alamat', complete: sec02Complete },
     { id: 'spmb-sec-03', num: '03', label: 'Sekolah', complete: sec03Complete },
-    { id: 'spmb-sec-04', num: '04', label: 'Orang Tua', complete: sec04Complete },
+    { id: 'spmb-sec-04', num: '04', label: 'Wali', complete: sec04Complete },
     { id: 'spmb-sec-05', num: '05', label: 'Berkas', complete: requiredDocsComplete },
   ];
 }
